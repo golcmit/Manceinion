@@ -6,7 +6,7 @@
 
 - **本番環境**: Vercel（フロントエンド） + Supabase Cloud（PostgreSQL / Auth）で稼働確認済み
 - **実装済み範囲（Phase 1 Must 要件）**:
-  - Google OAuth / マジックリンク（＋確認コード OTP）による認証
+  - Google OAuth / Discord OAuth による認証
   - オーナーシップ制御付きキャラクター＆杖の CRUD
   - 英国学年度ドメイン計算エンジン（9月1日境界・ハーマイオニー型検証済み）
   - 表記揺れ吸収検索・所属寮(OR)/血統/作者フィルタ・タイムライン在籍検索・同時期在学者表示
@@ -26,8 +26,8 @@
 | `src/lib/supabase/database.types.ts` | PostgreSQL スキーマと対応する TypeScript 型定義 |
 | `src/lib/supabase/client.ts` / `server.ts` | ブラウザ用・サーバー用 Supabase SSR クライアント |
 | `src/proxy.ts` | Next.js 16 Proxy による Supabase セッション Cookie の自動リフレッシュ |
-| `src/app/login/page.tsx` | ログイン画面（Google OAuth / マジックリンク / OTP 確認コード） |
-| `src/app/auth/callback/route.ts` | OAuth (`code`) / マジックリンク (`token_hash`) コールバック処理 |
+| `src/app/login/page.tsx` | ログイン画面（Google OAuth / Discord OAuth） |
+| `src/app/auth/callback/route.ts` | OAuth (`code`) コールバック処理 |
 | `src/app/auth/signout/route.ts` | ログアウト処理 |
 | `src/app/actions/characters.ts` | キャラクター・杖の CRUD およびプロフィール更新用 Server Actions |
 | `src/app/page.tsx` | メイン画面（RSC による認証チェックと初期データ取得） |
@@ -51,10 +51,9 @@
 1. **PostgreSQL のテーブル `GRANT` 権限（`42501 permission denied`）**
    - PostgreSQL は RLS ポリシーの評価より先にロールのテーブル権限（`GRANT`）を検証する。
    - Supabase の SQL Editor で新規作成したテーブルには `authenticated` ロールの `GRANT` が自動付与されない場合があるため、`0002_grant_authenticated_privileges.sql` のように明示的に `GRANT` し、必要に応じて `NOTIFY pgrst, 'reload schema';` で PostgREST のキャッシュを再読み込みする。
-2. **マジックリンクの送信制限と自動消費（`otp_expired` / `email rate limit exceeded`）**
-   - Supabase 標準（組み込み）SMTP はテスト用のため、プロジェクト全体で **1時間あたり約2通** の厳しいレート制限がある。
-   - メールを別端末へチャット転送すると、URL プレビュー機能がリンク先を自動アクセスして1回限りのトークンを消費してしまうことがある。
-   - 対策として **Google OAuth ログイン** をメインに採用し、メール運用時はカスタム SMTP（Resend 等）やメールテンプレートへの確認コード（`{{ .Token }}`）追加で回避する。
+2. **認証方式の方針（Google / Discord OAuth に統一）**
+   - Supabase 標準 SMTP の送信制限（1時間あたり約2通）やカスタム SMTP 管理の手間を避けるため、メール/マジックリンク認証は廃止し **Google OAuth / Discord OAuth** のみに統一している。
+   - Discord OAuth を使うには、Discord Developer Portal でアプリケーションを作成し、OAuth2 の Redirects に `https://<project-ref>.supabase.co/auth/v1/callback` を登録した上で、Supabase ダッシュボードの **Authentication → Providers → Discord** に Client ID / Client Secret を設定する。
 3. **管理者（`Admin`）ロールの付与**
    - 新規サインアップユーザーはトリガー `handle_new_auth_user()` により自動で `public.users` に `role = 'Creator'` として作成される。
    - 管理者にする場合は Supabase ダッシュボードの **Table Editor → `users`** で該当ユーザーの `role` を `Admin` に変更する。
