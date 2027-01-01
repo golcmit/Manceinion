@@ -21,3 +21,6 @@ result-*
 # Misc
 .DS_Store
 *.log
+
+#AIとの連絡メモ
+.memo.txt

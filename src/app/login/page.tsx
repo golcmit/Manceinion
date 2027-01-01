@@ -1,15 +1,53 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Mail, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, Sparkles, CheckCircle2, AlertCircle, KeyRound } from "lucide-react";
+
+function translateAuthError(code: string | null, description: string | null): string {
+  if (code === "otp_expired") {
+    return "ログインリンクの有効期限が切れたか、既に使用されています（メールソフトのリンク自動チェックで消費される場合があります）。もう一度マジックリンクを送信してください。";
+  }
+  if (description) {
+    return `ログインに失敗しました: ${description}`;
+  }
+  return "ログインリンクの検証に失敗しました。もう一度マジックリンクを送信してください。";
+}
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [otpToken, setOtpToken] = useState("");
   const [loading, setLoading] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [sent, setSent] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(
+      window.location.hash.startsWith("#")
+        ? window.location.hash.slice(1)
+        : window.location.hash
+    );
+
+    const hasError =
+      searchParams.get("error") ||
+      hashParams.get("error") ||
+      searchParams.get("error_code") ||
+      hashParams.get("error_code");
+
+    if (hasError) {
+      const code =
+        hashParams.get("error_code") ?? searchParams.get("error_code");
+      const description =
+        hashParams.get("error_description") ??
+        searchParams.get("error_description");
+      setErrorMessage(translateAuthError(code, description));
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,6 +87,41 @@ export default function LoginPage() {
     }
   }
 
+  async function handleVerifyOtp(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    const token = otpToken.trim();
+    if (!token) {
+      setErrorMessage("確認コードを入力してください。");
+      return;
+    }
+
+    setVerifyingOtp(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token,
+        type: "email",
+      });
+
+      if (error) {
+        setErrorMessage(translateAuthError(error.code ?? null, error.message));
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "確認コードの検証に失敗しました。"
+      );
+    } finally {
+      setVerifyingOtp(false);
+    }
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
       <div className="rounded-lg border border-border bg-surface/90 p-8 shadow-2xl">
@@ -67,30 +140,74 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {errorMessage && (
+          <div className="mt-6 flex items-start gap-2 rounded-md border border-red-500/40 bg-red-950/40 p-3 text-xs leading-relaxed text-red-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
         {sent ? (
-          <div className="mt-8 rounded-md border border-gold/40 bg-gold/10 p-4 text-sm text-foreground">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <div>
-                <p className="font-medium text-gold">
-                  ログインリンクを送信しました
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
-                  <span className="text-foreground">{email}</span>{" "}
-                  宛てのメールを開き、記載されたリンクをクリックしてログインしてください。
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSent(false)}
-                  className="mt-3 text-xs text-gold underline underline-offset-4 hover:text-gold-bright"
-                >
-                  別のメールアドレスでやり直す
-                </button>
+          <div className="mt-6 space-y-5">
+            <div className="rounded-md border border-gold/40 bg-gold/10 p-4 text-sm text-foreground">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <div>
+                  <p className="font-medium text-gold">
+                    ログインリンクを送信しました
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    <span className="text-foreground">{email}</span>{" "}
+                    宛てのメールを開き、記載されたリンクを同じブラウザで開いてログインしてください。
+                  </p>
+                </div>
               </div>
             </div>
+
+            <form
+              onSubmit={handleVerifyOtp}
+              className="space-y-3 rounded-md border border-border/70 bg-background/50 p-4"
+            >
+              <label
+                htmlFor="otp_token"
+                className="flex items-center gap-1.5 text-xs font-medium text-gold/90"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                <span>確認コードでログイン（メールにコードがある場合）</span>
+              </label>
+              <input
+                id="otp_token"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="6〜8桁のコード"
+                value={otpToken}
+                onChange={(e) => setOtpToken(e.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-gold focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={verifyingOtp}
+                className="w-full rounded-md border border-gold/60 bg-gold/15 px-3 py-2 text-xs font-semibold text-gold transition hover:bg-gold/25 disabled:opacity-60"
+              >
+                {verifyingOtp ? "確認中..." : "確認コードでログイン"}
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSent(false);
+                setOtpToken("");
+                setErrorMessage(null);
+              }}
+              className="block w-full text-center text-xs text-gold underline underline-offset-4 hover:text-gold-bright"
+            >
+              別のメールアドレスでやり直す / 再送信する
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             <div>
               <label
                 htmlFor="email"
@@ -106,7 +223,7 @@ export default function LoginPage() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="creator@example.com"
+                  placeholder="user@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-md border border-border bg-background/80 py-2.5 pr-3 pl-9 text-sm text-foreground placeholder:text-muted/60 focus:border-gold focus:outline-none"
@@ -119,26 +236,19 @@ export default function LoginPage() {
                 htmlFor="display_name"
                 className="block text-xs font-medium text-gold/90"
               >
-                作者名（初回登録時のみ反映・任意）
+                ユーザー名（初回登録時のみ反映・任意）
               </label>
               <input
                 id="display_name"
                 name="display_name"
                 type="text"
                 maxLength={50}
-                placeholder="例: 星香、末摘花"
+                placeholder="例: 田中花子"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-border bg-background/80 px-3 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-gold focus:outline-none"
               />
             </div>
-
-            {errorMessage && (
-              <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
 
             <button
               type="submit"
