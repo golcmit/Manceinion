@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魔法史体系編纂羅針盤 - Hogwarts Archives</title>
+    <style>
+        :root {
+            --bg-color: #0d0b09;
+            --parchment: #f4edd8;
+            --parchment-dark: #e5d8b8;
+            --gold: #cfa851;
+            --gold-bright: #ffd700;
+            --text-dark: #1f1a14;
+            --text-light: #f4edd8;
+            --border-color: #5c4a37;
+            
+            /* House Colors */
+            --gryffindor: #740001;
+            --slytherin: #1a472a;
+            --ravenclaw: #0e1a40;
+            --hufflepuff: #ecb939;
+            --no-house: #3d3d3d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: 'Noto Serif JP', serif;
+            background-image: radial-gradient(circle, #251b12 0%, #0d0b09 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px double var(--gold);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--gold);
+            font-size: 2.8rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(207, 168, 81, 0.4);
+        }
+
+        header p {
+            color: var(--gold);
+            font-style: italic;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: #231911;
+            color: var(--gold);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab-btn:hover {
+            background: #3e2e21;
+            color: var(--gold-bright);
+        }
+
+        .tab-btn.active {
+            background: var(--gold);
+            color: #0d0b09;
+            border-color: var(--gold);
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Parchment Styling */
+        .parchment {
+            background: var(--parchment);
+            color: var(--text-dark);
+            padding: 30px;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7), inset 0 0 50px rgba(139,115,85,0.25);
+            border: 1px solid var(--parchment-dark);
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .parchment h2 {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            color: #3e2a14;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Interactive Elements */
+        .btn {
+            background: #3a281a;
+            color: var(--parchment);
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: #0d0b09;
+            box-shadow: 0 0 8px rgba(207, 168, 81, 0.4);
+        }
+
+        .btn-danger {
+            background: #6e2121;
+            border-color: #a33c3c;
+        }
+        .btn-danger:hover {
+            background: #a33c3c;
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #433120;
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .name-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px 15px;
+            background: #e9e0bc;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px dashed #b5a788;
+            margin-bottom: 20px;
+        }
+
+        .name-grid-header {
+            grid-column: 1 / -1;
+            font-weight: bold;
+            color: #433120;
+            border-bottom: 1px solid #cfa851;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #9e8b75;
+            background: #faf6eb;
+            color: var(--text-dark);
+            font-family: inherit;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            background: rgba(35, 25, 17, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-bar .form-group {
+            margin-bottom: 0;
+        }
+
+        .filter-bar label {
+            color: var(--gold);
+        }
+
+        .filter-bar input, .filter-bar select {
+            background: #231911;
+            color: var(--text-light);
+            border-color: var(--border-color);
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+        }
+
+        /* Character Card */
+        .char-card {
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            overflow: hidden;
+            background: #1c1510;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .char-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 6px;
+            background: var(--family-color, transparent);
+            z-index: 2;
+        }
+
+        .char-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(207, 168, 81, 0.15);
+        }
+
+        .char-card.gryffindor { border-color: var(--gryffindor); }
+        .char-card.slytherin { border-color: var(--slytherin); }
+        .char-card.ravenclaw { border-color: var(--ravenclaw); }
+        .char-card.hufflepuff { border-color: var(--hufflepuff); }
+        .char-card.no-house { border-color: var(--no-house); }
+
+        .char-card-header {
+            padding: 15px 15px 15px 21px;
+            display: flex;
+            gap: 15px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .avatar-frame {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #2a2016;
+        }
+
+        .char-card-title {
+            flex-grow: 1;
+        }
+
+        .char-card-title h3 {
+            font-size: 1.25rem;
+            color: var(--text-light);
+        }
+
+        .badge-generation {
+            display: inline-block;
+            background: #413224;
+            color: var(--gold-bright);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 5px;
+            border: 1px solid var(--gold);
+        }
+
+        .char-card-body {
+            padding: 15px 15px 15px 21px;
+            flex-grow: 1;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #d1c5b8;
+        }
+
+        .char-card-body p {
+            margin-bottom: 6px;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            padding-bottom: 3px;
+        }
+
+        .char-card-body strong {
+            color: var(--gold);
+        }
+
+        .char-card-actions {
+            padding: 12px 15px 12px 21px;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Relation Rows */
+        .relation-edit-row {
+            background: #eedfad;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #cfc29b;
+        }
+
+        /* Schema list elements */
+        .schema-list-item {
+            background: #faf6eb;
+            border: 1px solid #d1c3a5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .schema-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .schema-edit-form {
+            background: #f0e6cc;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px dashed #b5a788;
+        }
+
+        .option-manage-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+
+        .color-palette-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .color-chip {
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #000;
+            transition: transform 0.1s;
+        }
+        .color-chip:hover { transform: scale(1.1); }
+
+        .output-box {
+            width: 100%; height: 300px; font-family: monospace;
+            background: #1a130e; color: #a6f2a6; border: 1px solid var(--border-color);
+            padding: 15px; border-radius: 4px; resize: vertical; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>魔法史体系編纂羅針盤</h1>
+    <p>~ Hogwarts OC Codex &amp; Family Ledger ~</p>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-list')">魔術名簿・一覧</button>
+    <button class="tab-btn" onclick="switchTab('tab-relation-map')">人物相関図（フォーカス）</button>
+    <button class="tab-btn" onclick="switchTab('tab-add-character')">魔法使いの新規追加・編集</button>
+    <button class="tab-btn" onclick="switchTab('tab-families')">名家・血脈系譜</button>
+    <button class="tab-btn" onclick="switchTab('tab-elements')">編纂要素・杖設定</button>
+    <button class="tab-btn" onclick="switchTab('tab-output')">羊皮紙出力・復元</button>
+</div>
+
+<div class="main-container">
+    
+    <!-- TAB 1: CHARACTER LIST -->
+    <div id="tab-list" class="panel active">
+        <div class="parchment" style="padding: 20px; margin-bottom: 20px; background: #ecdfa9; border-color: #dfcba5;">
+            <h3 style="font-size: 1.1rem; color: #3e2a14; margin-bottom: 10px;">【簡易クイック名簿追加】</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" id="quick-firstname" placeholder="名 (例: ハリー)">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="text" id="quick-lastname" placeholder="姓 (例: ポッター)">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select id="quick-house">
+                        <option value="">-- 所属寮を選択 --</option>
+                        <option value="グリフィンドール">グリフィンドール</option>
+                        <option value="スリザリン">スリザリン</option>
+                        <option value="レイブンクロー">レイブンクロー</option>
+                        <option value="ハッフルパフ">ハッフルパフ</option>
+                        <option value="なし">寮なし</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select id="quick-generation">
+                        <!-- 動的構築 -->
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <input type="number" id="quick-generation-diff" placeholder="学年差 (例: 0)" value="0">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button class="btn" onclick="quickAddCharacter()" style="width: 100%; justify-content: center; padding: 8px;">名簿に簡易追加</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div class="form-group">
+                <label>寮で選別</label>
+                <select id="filter-house" onchange="renderCharacterGrid()">
+                    <option value="ALL">すべて</option>
+                    <option value="グリフィンドール">グリフィンドール</option>
+                    <option value="スリザリン">スリザリン</option>
+                    <option value="レイブンクロー">レイブンクロー</option>
+                    <option value="ハッフルパフ">ハッフルパフ</option>
+                    <option value="なし">寮なし</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>世代で選別</label>
+                <select id="filter-generation" onchange="renderCharacterGrid()">
+                    <option value="ALL">すべて</option>
+                    <option value="曽爺世代">曽爺世代</option>
+                    <option value="爺世代">爺世代</option>
+                    <option value="親世代">親世代</option>
+                    <option value="子世代">子世代</option>
+                    <option value="孫世代">孫世代</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>家系で選別</label>
+                <select id="filter-family" onchange="renderCharacterGrid()">
+                    <!-- 動的要素反映 -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>並び替え基準</label>
+                <select id="filter-sort-by" onchange="renderCharacterGrid()">
+                    <!-- 動的要素反映 -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>順序</label>
+                <select id="filter-sort-order" onchange="renderCharacterGrid()">
+                    <option value="asc">正順（昇順）</option>
+                    <option value="desc">逆順（降順）</option>
+                </select>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+                <label>言霊（名索）</label>
+                <input type="text" id="filter-search" placeholder="名前や愛称で探索..." oninput="renderCharacterGrid()">
+            </div>
+        </div>
+
+        <div class="char-grid" id="characters-container"></div>
+    </div>
+
+    <!-- TAB: RELATION MAP (FOCUS) -->
+    <div id="tab-relation-map" class="panel parchment">
+        <h2>【特定魔術師 中心相関図】</h2>
+        <p style="margin-bottom: 20px;">指定した主要人物を軸として、血脈や因縁で結ばれた周囲の人間関係を展開・編纂します。（複数関係は統合され、重要度順にソートされます）</p>
+        
+        <div class="form-group" style="max-width: 400px; margin-bottom: 25px; background: #e9e0bc; padding: 15px; border-radius: 6px; border: 1px dashed #b5a788;">
+            <label for="focus-char-select" style="color: #433120; font-weight: bold; margin-bottom: 8px;">中心となる魔法使いを選択：</label>
+            <select id="focus-char-select" onchange="renderRelationMap()"></select>
+        </div>
+
+        <div id="relation-map-wrapper" style="background: #16100c; border: 2px solid var(--border-color); border-radius: 8px; padding: 35px; min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; box-shadow: inset 0 0 30px rgba(0,0,0,0.8);"></div>
+    </div>
+
+    <!-- TAB 2: DETAILED ADD & EDIT -->
+    <div id="tab-add-character" class="panel parchment">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2 id="entry-title" style="border: none; margin: 0; padding: 0;">【魔法使い詳細編纂録】</h2>
+            <button class="btn btn-sm" id="clear-form-btn" onclick="cancelEditing()">フォームをリセット</button>
+        </div>
+        <div id="dynamic-fields-form">
+            <div class="name-grid">
+                <div class="name-grid-header">❖ 魔法使いの氏名・血統情報</div>
+                <div class="form-group">
+                    <label>ファミリーネーム (日)</label>
+                    <input type="text" id="form-lastNameJP" list="families-datalist" placeholder="例: ポッター">
+                    <datalist id="families-datalist"></datalist>
+                </div>
+                <div class="form-group"><label>ファミリーネーム (英)</label><input type="text" id="form-lastNameEN"></div>
+                <div class="form-group"><label>ファーストネーム (日)</label><input type="text" id="form-firstNameJP"></div>
+                <div class="form-group"><label>ファーストネーム (英)</label><input type="text" id="form-firstNameEN"></div>
+                <div class="form-group"><label>ミドルネーム (日)</label><input type="text" id="form-middleNameJP"></div>
+                <div class="form-group"><label>ミドルネーム (英)</label><input type="text" id="form-middleNameEN"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>学年差基準 (世代)</label>
+                    <select id="form-generationBase"></select>
+                </div>
+                <div class="form-group">
+                    <label>基準からの学年差 (数値)</label>
+                    <input type="number" id="form-generationDiff" placeholder="例：0（同学年）、1（一学年上）">
+                </div>
+            </div>
+            <div id="generation-calc-preview" class="desc-box" style="margin-bottom: 20px; font-size: 0.9rem; color: #5c4732;"></div>
+
+            <!-- 動的要素反映 -->
+            <div id="custom-fields-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;"></div>
+            
+            <div class="form-group" style="background:#e0d5b1; padding:15px; border-radius:6px; margin-top:20px;">
+                <label style="font-size:1.1rem; color:#3e2a14;">❖ 人間・血縁関係登録（双方向自動同期システム対応）</label>
+                <button type="button" class="btn btn-sm" onclick="addRelationRow()" style="margin-bottom: 10px;">＋ 関係性を新規追加</button>
+                <div id="form-relations-list"></div>
+            </div>
+        </div>
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn" style="flex:1; padding: 15px; font-weight: bold; font-size: 1.1rem;" onclick="saveCharacter()">歴史に記録する（保存）</button>
+            <button class="btn btn-danger" id="cancel-edit-btn" style="display: none;" onclick="cancelEditing()">編集を取り消す</button>
+        </div>
+    </div>
+
+    <!-- TAB 3: FAMILIES REGISTRY -->
+    <div id="tab-families" class="panel parchment">
+        <h2 id="family-form-title">名家・血脈の編纂</h2>
+        <p style="margin-bottom: 20px;">オリジナルキャラクターが属する歴史ある名家の物語や設定、紋章設定などを記録します。</p>
+        
+        <div style="background: #ecdfa9; padding: 20px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #dfcba5;">
+            <h3 id="family-panel-sub-title">新家脈の追加・編集</h3>
+            <div class="form-row" style="margin-top: 10px;">
+                <div class="form-group">
+                    <label>家系名 (日本語) <span style="color: #6e2121;">*必須</span></label>
+                    <input type="text" id="new-family-jp" placeholder="ポッター">
+                </div>
+                <div class="form-group">
+                    <label>家系名 (英語)</label>
+                    <input type="text" id="new-family-en" placeholder="Potter">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>家系テーマカラー（紋章色）</label>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <input type="color" id="new-family-color" value="#cfa851" style="width: 50px; height: 38px; cursor: pointer;">
+                    <div id="family-color-presets" class="color-palette-picker">
+                        <!-- 動的生成 -->
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>歴史・血統設定（伝統、血脈傾向など）</label>
+                <textarea id="new-family-desc" rows="3" placeholder="非常に古く由緒ある魔法界の家系..."></textarea>
+            </div>
+            <div class="form-group" style="display:flex; gap:10px;">
+                <button class="btn" id="family-save-btn" onclick="addFamily()">家系譜に追加</button>
+                <button class="btn btn-danger" id="family-cancel-btn" style="display:none;" onclick="cancelFamilyEditing()">編集を破棄</button>
+            </div>
+        </div>
+
+        <h3>名家一覧（編集・削除可能）</h3>
+        <div id="families-list" style="margin-top: 15px;"></div>
+    </div>
+
+    <!-- TAB 4: ELEMENTS & CONFIG -->
+    <div id="tab-elements" class="panel parchment">
+        <h2>編纂要素の魔術設計</h2>
+        <p style="margin-bottom: 20px;">キャラクターシートを構築する各項目の追加、形式変更、選択肢定義の設計が可能です。</p>
+        
+        <div class="parchment" style="background: #ecdfa9; padding: 20px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #dfcba5;">
+            <h3>新規編纂要素の追加</h3>
+            <div class="form-row" style="margin-top: 10px;">
+                <div class="form-group">
+                    <label>要素名 (識別ラベル)</label>
+                    <input type="text" id="new-element-label" placeholder="例: 得意な呪文">
+                </div>
+                <div class="form-group">
+                    <label>要素キー (英数字・一意)</label>
+                    <input type="text" id="new-element-key" placeholder="例: fav_spell">
+                </div>
+                <div class="form-group">
+                    <label>要素の形式</label>
+                    <select id="new-element-type" onchange="toggleNewElementOptions()">
+                        <option value="text">単行テキスト (text)</option>
+                        <option value="number">数値入力 (number)</option>
+                        <option value="select">選択肢ドロップダウン (select)</option>
+                        <option value="textarea">複数行テキスト (textarea)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group" id="new-element-options-wrapper" style="display: none; background: #e9e0bc; padding: 15px; border-radius: 6px; margin-top: 10px;">
+                <label style="color:#433120;">選択肢の定義 (項目名と並べて説明文も記載可能)</label>
+                <div id="new-element-options-container"></div>
+                <button type="button" class="btn btn-sm" onclick="addNewElementOptionRow()" style="margin-top: 5px;">＋ 選択肢を追加</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <button class="btn" onclick="addCharacterElement()">新要素を羅針盤に組み込む</button>
+            </div>
+        </div>
+
+        <h3>現在の全編纂要素一覧（リアルタイムに編集・即時反映可能）</h3>
+        <div id="schema-elements-list" style="margin-top: 15px; margin-bottom: 30px;"></div>
+
+        <div class="parchment" style="background: #ecdfa9; padding: 20px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #dfcba5;">
+            <h3>基準キャラ・世代メタデータの管理</h3>
+            <div id="base-characters-list"></div>
+        </div>
+    </div>
+
+    <!-- TAB 5: OUTPUT & RESTORE -->
+    <div id="tab-output" class="panel parchment">
+        <h2>【羊皮紙出力・復元】</h2>
+        <p style="margin-bottom: 20px;">編纂されたすべての魔法史データを全一括で羊皮紙（JSON）に写し取り、出力または一括復元します。</p>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+            <button class="btn" onclick="exportAllData()">全データを羊皮紙に出力</button>
+            <button class="btn" onclick="copyToClipboard()">📋 羊皮紙をワンクリックコピー</button>
+            <button class="btn" onclick="pasteFromClipboard()">📋 クリップボードからワンクリック貼付</button>
+            <button class="btn" onclick="importAllData()">羊皮紙からデータを復元</button>
+        </div>
+
+        <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 20px 0;">
+
+        <h3>【人物を複数選んでエクスポート】</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 10px; color: #5c4732;">書き出したい魔法使いにチェックを入れ、「選択した人物を出力」を押してください。（関連する家系データも自動で同梱されます）</p>
+        <div id="export-selector-container" style="background: #faf6eb; border: 1px solid #d1c3a5; padding: 15px; border-radius: 6px; max-height: 250px; overflow-y: auto; margin-bottom: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px;">
+            <!-- チェックボックス群が五十音順に動的生成されます -->
+        </div>
+        <button class="btn" onclick="exportSelectedCharacters()">選択した人物を出力</button>
+
+        <textarea id="output-raw-json" class="output-box" placeholder="ここにデータが出力されるか、復元するデータを貼り付けてください..."></textarea>
+    </div>
+</div>
+
+<script>
+    // 状態管理
+    let generationBases = [
+        { key: "dumbledore", label: "アルバス・ダンブルドア", year: 1892, gen: "曽爺世代" },
+        { key: "ハリー", label: "ハリー・ポッター", year: 1991, gen: "子世代" },
+        { key: "ジェームズ", label: "ジェームズ・ポッター", year: 1971, gen: "親世代" },
+        { key: "ヴォルデモート", label: "トム・リドル", year: 1938, gen: "爺世代" },
+        { key: "アルバス", label: "アルバス・セブルス", year: 2017, gen: "孫世代" }
+    ];
+
+    let generationStandards = {
+        "曽爺世代": "dumbledore",
+        "爺世代": "ヴォルデモート",
+        "親世代": "ジェームズ",
+        "子世代": "ハリー",
+        "孫世代": "アルバス"
+    };
+
+    let families = [
+        { nameJP: "その他", nameEN: "Others", color: "#cfa851", desc: "既存登録されていない新興家系、または名も無き家系。" },
+        { nameJP: "フローレス", nameEN: "", color: "#cfa851", desc: "設定が記載されていません" }
+    ];
+
+    let characterSchema = [
+        { key: "author", label: "キャラクターの作者", type: "select", options: [{value:"星香", desc:""}, {value:"末摘花", desc:""}] },
+        { key: "nickname", label: "愛称", type: "text" },
+        { key: "gender", label: "性別", type: "select", options: [{value:"-- 選択なし --", desc:""}, {value:"魔法使い（男）", desc:""}, {value:"魔女（女）", desc:""}, {value:"その他", desc:""}] },
+        { key: "house", label: "所属寮", type: "select", options: [{value:"-- 選択なし --", desc:""}, {value:"グリフィンドール", desc:"勇気果敢"}, {value:"スリザリン", desc:"狡猾野心"}, {value:"レイブンクロー", desc:"知恵聡明"}, {value:"ハッフルパフ", desc:"真実献身"}, {value:"なし", desc:""}] },
+        { key: "isMagical", label: "魔法の有無", type: "select", options: [{value:"-- 選択なし --", desc:""}, {value:"魔法使い/魔女", desc:""}, {value:"スクイブ", desc:""}, {value:"マグル", desc:""}] },
+        { key: "mbti", label: "MBTI", type: "select", options: [{value:"-- 選択なし --", desc:""}, {value:"INFP", desc:""}, {value:"INFJ", desc:""}, {value:"INTJ", desc:""}, {value:"INTP", desc:""}, {value:"ISFP", desc:""}, {value:"ISFJ", desc:""}, {value:"ISTJ", desc:""}, {value:"ISTP", desc:""}, {value:"ENFP", desc:""}, {value:"ENFJ", desc:""}, {value:"ENTJ", desc:""}, {value:"ENTP", desc:""}, {value:"ESFP", desc:""}, {value:"ESFJ", desc:""}, {value:"ESTJ", desc:""}, {value:"ESTP", desc:""}] },
+        { key: "stat_int", label: "特性値: INT (知力)", type: "number" },
+        { key: "stat_pow", label: "特性値: POW (精神力)", type: "number" },
+        { key: "wandWood", label: "杖の木材", type: "select", options: [{value:"-- 選択なし --", desc:""}, {value:"柊（ヒイラギ）", desc:""}, {value:"槻（トネリコ）", desc:""}, {value:"イチイ", desc:""}, {value:"ブドウ", desc:""}, {value:"マホガニー", desc:""}, {value:"ニワトコ", desc:""}] },
+        { key: "wandLength", label: "杖の長さ (cm)", type: "number" },
+        { key: "fav_subject", label: "得意科目", type: "text" },
+        { key: "worst_subject", label: "苦手科目", type: "text" }
+    ];
+
+    let characters = [];
+    let editingCharacterId = null;
+    let editingFamilyIndex = null;
+
+    const relationOptions = ["父", "母", "子", "友達", "同室", "恋人", "兄弟", "片思い", "片思われ", "配偶者", "その他"];
+    function getOppositeRelation(type) {
+        const map = {
+            "父": "子", "母": "子", "子": "その他",
+            "友達": "友達", "同室": "同室", "恋人": "恋人", "兄弟": "兄弟",
+            "片思い": "片思われ", "片思われ": "片思い",
+            "配偶者": "配偶者", "その他": "その他"
+        };
+        return map[type] || "その他";
+    }
+
+    window.onload = function() {
+        loadAllFromStorage();
+        normalizeData();
+        initOptions();
+        initFamilyColorPresets();
+        renderFormFields();
+        renderSchemaElementsList();
+        renderBaseCharacters();
+        renderFamilies();
+        renderCharacterGrid();
+        renderRelationMap();
+        setupEventListeners();
+    };
+
+    // 互換性およびデータ構造の安全化
+    function normalizeData() {
+        characterSchema.forEach(field => {
+            if (field.type === 'select' && field.options) {
+                field.options = field.options.map(opt => {
+                    if (typeof opt === 'string') return { value: opt, desc: "" };
+                    return opt;
+                });
+            }
+        });
+        characters.forEach(c => {
+            if (!c.relations) c.relations = [];
+            c.relations.forEach(r => {
+                if (r.importance === undefined) r.importance = 3;
+                if (r.memo === undefined) r.memo = "";
+            });
+        });
+    }
+
+    function setupEventListeners() {
+        let baseSelect = document.getElementById('form-generationBase');
+        let diffInput = document.getElementById('form-generationDiff');
+        if(baseSelect) baseSelect.addEventListener('change', updateGenerationCalcPreview);
+        if(diffInput) diffInput.addEventListener('input', updateGenerationCalcPreview);
+    }
+
+    function initFamilyColorPresets() {
+        const presets = [
+            { name: "グリフィンドール", color: "#740001" },
+            { name: "スリザリン", color: "#1a472a" },
+            { name: "レイブンクロー", color: "#0e1a40" },
+            { name: "ハッフルパフ", color: "#ecb939" },
+            { name: "ゴールド伝統血統", color: "#cfa851" },
+            { name: "ニュートラル", color: "#7f8c8d" },
+            { name: "漆黒", color: "#1c1c1c" },
+            { name: "プラチナシルバー", color: "#d5d5d5" },
+            { name: "エメラルド", color: "#0b6623" },
+            { name: "深紺", color: "#1b263b" },
+            { name: "毒紫", color: "#4a154b" }
+        ];
+        let container = document.getElementById('family-color-presets');
+        if(!container) return;
+        container.innerHTML = '';
+        presets.forEach(p => {
+            container.innerHTML += `<span class="color-chip" style="background: ${p.color};" title="${p.name}" onclick="selectFamilyPresetColor('${p.color}')"></span>`;
+        });
+    }
+
+    function selectFamilyPresetColor(color) {
+        document.getElementById('new-family-color').value = color;
+    }
+
+    function initOptions() {
+        let formBase = document.getElementById('form-generationBase');
+        let quickGen = document.getElementById('quick-generation');
+
+        if(formBase) {
+            formBase.innerHTML = '<option value="">-- 選択なし --</option>';
+            generationBases.forEach(b => {
+                formBase.innerHTML += `<option value="${b.key}">${b.label} (${b.gen} / ${b.year}年入学)</option>`;
+            });
+        }
+        if(quickGen) {
+            quickGen.innerHTML = '<option value="">-- 世代を選択 --</option>';
+            generationBases.forEach(b => {
+                quickGen.innerHTML += `<option value="${b.key}">${b.gen}</option>`;
+            });
+        }
+
+        let filterFamily = document.getElementById('filter-family');
+        let formLastNameDatalist = document.getElementById('families-datalist');
+        if(filterFamily) {
+            filterFamily.innerHTML = '<option value="ALL">すべて</option>';
+            families.forEach(f => {
+                filterFamily.innerHTML += `<option value="${f.nameJP}">${f.nameJP}</option>`;
+            });
+        }
+        if(formLastNameDatalist) {
+            formLastNameDatalist.innerHTML = '';
+            families.forEach(f => {
+                formLastNameDatalist.innerHTML += `<option value="${f.nameJP}">`;
+            });
+        }
+
+        updateSortByOptions();
+    }
+
+    function updateSortByOptions() {
+        let sortBy = document.getElementById('filter-sort-by');
+        if(!sortBy) return;
+        let currentVal = sortBy.value;
+
+        let html = `
+            <option value="firstNameJP">名前（五十音）</option>
+            <option value="lastNameJP">家系（五十音）</option>
+            <option value="generationDiff">基準からの学年差</option>
+        `;
+        characterSchema.forEach(field => {
+            html += `<option value="${field.key}">${field.label}</option>`;
+        });
+        sortBy.innerHTML = html;
+        if (html.includes(`value="${currentVal}"`)) sortBy.value = currentVal;
+    }
+
+    function renderFormFields() {
+        let container = document.getElementById('custom-fields-container');
+        if(!container) return;
+        container.innerHTML = '';
+
+        characterSchema.forEach(field => {
+            let html = `<div class="form-group"><label>${field.label}</label>`;
+            if(field.type === 'text') {
+                html += `<input type="text" id="form-${field.key}">`;
+            } else if(field.type === 'number') {
+                html += `<input type="number" id="form-${field.key}">`;
+            } else if(field.type === 'textarea') {
+                html += `<textarea id="form-${field.key}" rows="3"></textarea>`;
+            } else if(field.type === 'select') {
+                html += `<select id="form-${field.key}">`;
+                if(field.options && field.options.length > 0) {
+                    field.options.forEach(opt => {
+                        let dText = opt.desc ? ` (${opt.desc})` : '';
+                        html += `<option value="${opt.value}">${opt.value}${dText}</option>`;
+                    });
+                }
+                html += `</select>`;
+            }
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+    }
+    
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+        
+        const tabs = ['tab-list', 'tab-relation-map', 'tab-add-character', 'tab-families', 'tab-elements', 'tab-output'];
+        const idx = tabs.indexOf(tabId);
+        if(idx !== -1) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+        const panel = document.getElementById(tabId);
+        if(panel) panel.classList.add('active');
+
+        // 出力タブが開かれたら、複数選択用のリストを更新する
+        if (tabId === 'tab-output') {
+            renderExportSelector();
+        }
+    }
+
+    function updateGenerationCalcPreview() {
+        let baseKey = document.getElementById('form-generationBase').value;
+        let diff = parseInt(document.getElementById('form-generationDiff').value) || 0;
+        let base = generationBases.find(b => b.key === baseKey);
+        
+        let previewBox = document.getElementById('generation-calc-preview');
+        if (!previewBox) return;
+        
+        if (!base) {
+            previewBox.innerHTML = '基準キャラまたは学年差が未設定です。';
+            return;
+        }
+        
+        let entranceYear = base.year - diff; 
+        previewBox.innerHTML = `算出入学年: <strong>${entranceYear}年 9月</strong> (誕生年予測: ${entranceYear - 11}年)`;
+    }
+
+    function getGenByEntranceYear(year) {
+        let closest = generationBases[0];
+        let minDiff = Math.abs(year - closest.year);
+        for(let i = 1; i < generationBases.length; i++) {
+            let diff = Math.abs(year - generationBases[i].year);
+            if(diff < minDiff) {
+                minDiff = diff;
+                closest = generationBases[i];
+            }
+        }
+        return closest.gen;
+    }
+
+    function renderCharacterGrid() {
+        let container = document.getElementById('characters-container');
+        if(!container) return;
+        container.innerHTML = '';
+
+        let houseFilter = document.getElementById('filter-house').value;
+        let genFilter = document.getElementById('filter-generation').value;
+        let familyFilter = document.getElementById('filter-family').value;
+        let searchFilter = document.getElementById('filter-search').value.toLowerCase();
+
+        let filtered = characters.filter(c => {
+            if(houseFilter !== 'ALL' && c.house !== houseFilter) return false;
+            if(familyFilter !== 'ALL' && c.lastNameJP !== familyFilter) return false;
+
+            let cBase = generationBases.find(b => b.key === c.generationBase);
+            let entranceYear = cBase ? (cBase.year - c.generationDiff) : 1991;
+            let computedGen = getGenByEntranceYear(entranceYear); 
+            if(genFilter !== 'ALL' && computedGen !== genFilter) return false;
+            
+            if(searchFilter) {
+                let fullName = (c.firstNameJP + (c.lastNameJP || '')).toLowerCase();
+                if(!fullName.includes(searchFilter)) return false;
+            }
+            return true;
+        });
+
+        let sortBy = document.getElementById('filter-sort-by').value || 'firstNameJP';
+        let sortOrder = document.getElementById('filter-sort-order').value;
+        filtered.sort((a, b) => {
+            let valA = a[sortBy];
+            let valB = b[sortBy];
+            
+            if (valA === undefined || valA === null || valA === '-- 選択なし --') valA = '';
+            if (valB === undefined || valB === null || valB === '-- 選択なし --') valB = '';
+
+            // 数値ソートの判定
+            let numA = Number(valA);
+            let numB = Number(valB);
+            if (valA !== '' && valB !== '' && !isNaN(numA) && !isNaN(numB)) {
+                return sortOrder === 'asc' ? numA - numB : numB - numA;
+            }
+
+            // 文字列ソート（日本語五十音対応）
+            let strA = String(valA);
+            let strB = String(valB);
+            return sortOrder === 'asc' ? strA.localeCompare(strB, 'ja') : strB.localeCompare(strA, 'ja');
+        });
+
+        filtered.forEach(c => {
+            let cBase = generationBases.find(b => b.key === c.generationBase);
+            let entranceYear = cBase ? (cBase.year - c.generationDiff) : 1991;
+            let computedGen = getGenByEntranceYear(entranceYear);
+
+            let standardKey = generationStandards[computedGen];
+            let standardBase = generationBases.find(b => b.key === standardKey);
+            let displayDiff = standardBase ? (standardBase.year - entranceYear) : 0;
+            let diffStr = displayDiff === 0 ? '±0' : (displayDiff > 0 ? '+' + displayDiff : displayDiff);
+            let baseLabel = standardBase ? standardBase.label : '基準';
+
+            let family = families.find(f => f.nameJP === c.lastNameJP);
+            let familyColor = family ? family.color : '#cfa851';
+
+            let houseClass = 'no-house';
+            if(c.house === 'グリフィンドール') houseClass = 'gryffindor';
+            if(c.house === 'スリザリン') houseClass = 'slytherin';
+            if(c.house === 'レイブンクロー') houseClass = 'ravenclaw';
+            if(c.house === 'ハッフルパフ') houseClass = 'hufflepuff';
+
+            let bodyHtml = '';
+            characterSchema.forEach(field => {
+                let val = c[field.key];
+                if(val !== undefined && val !== '' && val !== '-- 選択なし --') {
+                    bodyHtml += `<p><strong>${field.label}:</strong> ${val}</p>`;
+                }
+            });
+
+            container.innerHTML += `
+                <div class="char-card ${houseClass}" style="--family-color: ${familyColor};">
+                    <div class="char-card-header">
+                        <div class="avatar-frame"><div style="text-align:center; padding-top:25px; color:#5c4a37; font-size:1.8rem;">⚚</div></div>
+                        <div class="char-card-title">
+                            <h3>${c.firstNameJP} ${c.lastNameJP || ''} <span style="display:block; font-size:0.85rem; color:#a59381;">${c.firstNameEN || ''} ${c.lastNameEN || ''}</span></h3>
+                            <div class="badge-generation">学年差: ${baseLabel} ${diffStr}</div>
+                        </div>
+                    </div>
+                    <div class="char-card-body">
+                        <p><strong>誕生年:</strong> ${entranceYear - 11}年</p>
+                        ${bodyHtml}
+                    </div>
+                    <div class="char-card-actions">
+                        <button class="btn btn-sm" onclick="exportSingleCharacterSheet('${c.id}')">写し出し</button>
+                        <button class="btn btn-sm" onclick="triggerEditMode('${c.id}')">編集</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCharacter('${c.id}')">抹消</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function quickAddCharacter() {
+        let first = document.getElementById('quick-firstname').value;
+        let last = document.getElementById('quick-lastname').value || "その他";
+        let house = document.getElementById('quick-house').value;
+        let gen = document.getElementById('quick-generation').value;
+        let diff = parseInt(document.getElementById('quick-generation-diff').value) || 0;
+        if(!first) return alert('ファーストネームを入力してください');
+
+        if(last && !families.some(f => f.nameJP === last)) {
+            families.push({ nameJP: last, nameEN: "", color: "#cfa851", desc: "名簿から自動登録された家系" });
+            renderFamilies();
+        }
+
+        let newChar = {
+            id: Date.now().toString(),
+            firstNameJP: first,
+            lastNameJP: last,
+            house: house || "なし",
+            generationBase: gen || "ハリー",
+            generationDiff: diff,
+            relations: []
+        };
+        characters.push(newChar);
+        normalizeData();
+        initOptions();
+        renderCharacterGrid();
+        renderRelationMap();
+        saveAllToStorage();
+        
+        document.getElementById('quick-firstname').value = '';
+        document.getElementById('quick-lastname').value = '';
+        document.getElementById('quick-generation-diff').value = '0';
+    }
+
+    function deleteCharacter(id) {
+        if(confirm('この魔法使いの記録を抹消しますか？関連する双方向の因縁設定も自動クリアされます。')) {
+            characters.forEach(tc => {
+                if(tc.relations) tc.relations = tc.relations.filter(r => r.targetId !== id);
+            });
+            characters = characters.filter(c => c.id !== id);
+            initOptions();
+            renderCharacterGrid();
+            renderRelationMap();
+            saveAllToStorage();
+        }
+    }
+
+    // 関係性編集エリアに詳細メモ欄および五十音ソート・検索・新規追加の世代、学年差を新設
+    function addRelationRow(data = null) {
+        let list = document.getElementById('form-relations-list');
+        if(!list) return;
+        let rowId = Date.now().toString() + Math.random().toString(36).substring(2, 5);
+        
+        // 自分自身を除いたキャラクターリストを五十音順にソートする
+        let sortedChars = characters
+            .filter(char => char.id !== editingCharacterId)
+            .sort((a, b) => {
+                let nameA = a.firstNameJP || '';
+                let nameB = b.firstNameJP || '';
+                return nameA.localeCompare(nameB, 'ja');
+            });
+
+        let html = `
+            <div class="relation-edit-row" id="relation-row-${rowId}">
+                <div class="form-row" style="margin-bottom: 5px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 2; min-width: 150px;">
+                        <label style="font-size: 0.8rem; display: block; margin-bottom: 3px;">
+                            関係の対象 
+                            <input type="text" class="relation-search-input" placeholder="🔍 名前で対象を絞り込む..." 
+                                   oninput="filterRelationTargets('${rowId}')" 
+                                   style="display: inline-block; width: 60%; margin-left: 8px; padding: 2px 5px; font-size: 0.75rem; border-radius: 3px; border: 1px solid #b5a788; background: #faf6eb;">
+                        </label>
+                        <select class="relation-target-select" onchange="toggleRelationTargetInput('${rowId}')" style="width: 100%;">
+                            <option value="NEW">-- 新規キャラクターを登録 --</option>
+                            ${sortedChars.map(c => `<option value="${c.id}">${c.firstNameJP} ${c.lastNameJP || ''}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 90px;">
+                        <label style="font-size: 0.8rem; display: block; margin-bottom: 3px;">関係性</label>
+                        <select class="relation-type-select" style="width: 100%;">
+                            ${relationOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 90px;">
+                        <label style="font-size: 0.8rem; display: block; margin-bottom: 3px;">重要度</label>
+                        <select class="relation-importance-select" style="width: 100%;">
+                            <option value="5">高 (宿命・絶対)</option>
+                            <option value="3" selected>中 (標準相関)</option>
+                            <option value="1">低 (浅い因縁)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 2; min-width: 150px;">
+                        <label style="font-size: 0.8rem; display: block; margin-bottom: 3px;">詳細・因縁メモ</label>
+                        <input type="text" class="relation-memo-input" placeholder="例: 部屋が隣、犬猿の仲、秘密を共有" style="width: 100%;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRelationRow('${rowId}')">削除</button>
+                    </div>
+                </div>
+                <div class="form-row relation-new-char-fields" id="relation-new-fields-${rowId}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 5px;">
+                    <div class="form-group" style="margin-bottom: 0;"><input type="text" class="rel-new-first" placeholder="名（必須）"></div>
+                    <div class="form-group" style="margin-bottom: 0;"><input type="text" class="rel-new-last" placeholder="姓（任意）"></div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <select class="rel-new-house">
+                            <option value="">-- 所属寮 --</option>
+                            <option value="グリフィンドール">グリフィンドール</option>
+                            <option value="スリザリン">スリザリン</option>
+                            <option value="レイブンクロー">レイブンクロー</option>
+                            <option value="ハッフルパフ">ハッフルパフ</option>
+                            <option value="なし">寮なし</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <select class="rel-new-gen-base">
+                            <!-- JSにて動的生成 -->
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;"><input type="number" class="rel-new-gen-diff" placeholder="学年差" value="0"></div>
+                </div>
+            </div>
+        `;
+        list.insertAdjacentHTML('beforeend', html);
+
+        // 新規登録用の世代ベースセレクトボックスの構築
+        let newFields = document.getElementById(`relation-new-fields-${rowId}`);
+        let genSelect = newFields.querySelector('.rel-new-gen-base');
+        genSelect.innerHTML = '<option value="ハリー">-- 世代基準 --</option>';
+        generationBases.forEach(b => {
+            genSelect.innerHTML += `<option value="${b.key}">${b.gen}</option>`;
+        });
+        
+        if(data) {
+            let row = document.getElementById(`relation-row-${rowId}`);
+            row.querySelector('.relation-target-select').value = data.targetId;
+            row.querySelector('.relation-type-select').value = data.type || "その他";
+            row.querySelector('.relation-importance-select').value = data.importance !== undefined ? data.importance : "3";
+            row.querySelector('.relation-memo-input').value = data.memo || "";
+            toggleRelationTargetInput(rowId);
+        }
+    }
+
+    function toggleRelationTargetInput(rowId) {
+        let row = document.getElementById(`relation-row-${rowId}`);
+        if(!row) return;
+        let select = row.querySelector('.relation-target-select');
+        let newFields = row.querySelector(`#relation-new-fields-${rowId}`);
+        newFields.style.display = (select.value === 'NEW') ? 'grid' : 'none';
+    }
+
+    function removeRelationRow(rowId) {
+        let row = document.getElementById(`relation-row-${rowId}`);
+        if(row) row.remove();
+    }
+
+    function triggerEditMode(id) {
+        let c = characters.find(char => char.id === id);
+        if(!c) return;
+        editingCharacterId = id;
+
+        document.getElementById('entry-title').innerText = '【魔法使い詳細編纂録 - 編集中】';
+        document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+
+        document.getElementById('form-firstNameJP').value = c.firstNameJP || '';
+        document.getElementById('form-lastNameJP').value = c.lastNameJP || '';
+        document.getElementById('form-firstNameEN').value = c.firstNameEN || '';
+        document.getElementById('form-lastNameEN').value = c.lastNameEN || '';
+        document.getElementById('form-middleNameJP').value = c.middleNameJP || '';
+        document.getElementById('form-middleNameEN').value = c.middleNameEN || '';
+        document.getElementById('form-generationBase').value = c.generationBase || '';
+        document.getElementById('form-generationDiff').value = c.generationDiff ?? 0;
+
+        characterSchema.forEach(field => {
+            let el = document.getElementById(`form-${field.key}`);
+            if(el) el.value = c[field.key] ?? '';
+        });
+
+        let relList = document.getElementById('form-relations-list');
+        if(relList) {
+            relList.innerHTML = '';
+            if(c.relations && c.relations.length > 0) {
+                c.relations.forEach(r => addRelationRow(r));
+            }
+        }
+
+        updateGenerationCalcPreview();
+        switchTab('tab-add-character');
+    }
+
+    function cancelEditing() {
+        editingCharacterId = null;
+        document.getElementById('entry-title').innerText = '【魔法使い詳細編纂録】';
+        document.getElementById('cancel-edit-btn').style.display = 'none';
+        document.querySelectorAll('#dynamic-fields-form input, #dynamic-fields-form select, #dynamic-fields-form textarea').forEach(el => el.value = '');
+        
+        let relList = document.getElementById('form-relations-list');
+        if(relList) relList.innerHTML = '';
+        
+        updateGenerationCalcPreview();
+    }
+
+    function saveCharacter() {
+        let first = document.getElementById('form-firstNameJP').value;
+        if(!first) return alert('ファーストネームは必須です');
+
+        let myId = editingCharacterId || Date.now().toString();
+        let lastNameJP = document.getElementById('form-lastNameJP').value || 'その他';
+
+        // 未登録の家系名なら自動で家系譜に追加
+        if(lastNameJP && !families.some(f => f.nameJP === lastNameJP)) {
+            families.push({ nameJP: lastNameJP, nameEN: "", color: "#cfa851", desc: "詳細編纂から自動登録された家系" });
+            renderFamilies();
+        }
+
+        let oldChar = characters.find(c => c.id === myId);
+        if (oldChar && oldChar.relations) {
+            oldChar.relations.forEach(r => {
+                let target = characters.find(tc => tc.id === r.targetId);
+                if (target && target.relations) {
+                    target.relations = target.relations.filter(tr => tr.targetId !== myId);
+                }
+            });
+        }
+
+        let relationRows = document.querySelectorAll('#form-relations-list .relation-edit-row');
+        let relationsData = [];
+
+        relationRows.forEach(row => {
+            let targetSelect = row.querySelector('.relation-target-select').value;
+            let relType = row.querySelector('.relation-type-select').value;
+            let relImportance = parseInt(row.querySelector('.relation-importance-select').value) || 3;
+            let relMemo = row.querySelector('.relation-memo-input').value || "";
+            
+            if(targetSelect === 'NEW') {
+                let rFirst = row.querySelector('.rel-new-first').value;
+                let rLast = row.querySelector('.rel-new-last').value;
+                let rHouse = row.querySelector('.rel-new-house').value;
+                let rGenBase = row.querySelector('.rel-new-gen-base').value || "ハリー";
+                let rGenDiff = parseInt(row.querySelector('.rel-new-gen-diff').value) || 0;
+                
+                if(rFirst) {
+                    let newId = Date.now().toString() + Math.random().toString(36).substring(2, 5);
+                    let newChar = {
+                        id: newId,
+                        firstNameJP: rFirst,
+                        lastNameJP: rLast || "その他",
+                        house: rHouse || "なし",
+                        generationBase: rGenBase,
+                        generationDiff: rGenDiff,
+                        relations: []
+                    };
+                    characters.push(newChar);
+                    relationsData.push({ targetId: newId, type: relType, importance: relImportance, memo: relMemo });
+                }
+            } else {
+                if(targetSelect) {
+                    relationsData.push({ targetId: targetSelect, type: relType, importance: relImportance, memo: relMemo });
+                }
+            }
+        });
+
+        let data = {
+            id: myId,
+            firstNameJP: first,
+            lastNameJP: lastNameJP,
+            firstNameEN: document.getElementById('form-firstNameEN').value,
+            lastNameEN: document.getElementById('form-lastNameEN').value,
+            middleNameJP: document.getElementById('form-middleNameJP').value,
+            middleNameEN: document.getElementById('form-middleNameEN').value,
+            generationBase: document.getElementById('form-generationBase').value,
+            generationDiff: parseInt(document.getElementById('form-generationDiff').value) || 0,
+            relations: relationsData
+        };
+
+        characterSchema.forEach(field => {
+            let el = document.getElementById(`form-${field.key}`);
+            if(el) {
+                if(field.type === 'number') {
+                    data[field.key] = el.value !== '' ? parseInt(el.value) : '';
+                } else {
+                    data[field.key] = el.value;
+                }
+                if(field.key === 'house') data.house = el.value || 'なし';
+            }
+        });
+
+        if(!data.house) data.house = 'なし';
+
+        if(editingCharacterId) {
+            let idx = characters.findIndex(c => c.id === editingCharacterId);
+            if(idx !== -1) characters[idx] = data;
+            editingCharacterId = null;
+        } else {
+            characters.push(data);
+        }
+
+        // 双方向メモの自動同期
+        relationsData.forEach(r => {
+            let target = characters.find(tc => tc.id === r.targetId);
+            if (target) {
+                if (!target.relations) target.relations = [];
+                let oppType = getOppositeRelation(r.type);
+                let exists = target.relations.find(tr => tr.targetId === myId && tr.type === oppType);
+                if (!exists) {
+                    target.relations.push({ targetId: myId, type: oppType, importance: r.importance, memo: r.memo });
+                } else {
+                    exists.importance = r.importance;
+                    exists.memo = r.memo;
+                }
+            }
+        });
+
+        cancelEditing();
+        initOptions();
+        renderCharacterGrid();
+        renderRelationMap();
+        switchTab('tab-list');
+        saveAllToStorage();
+    }
+
+    function renderFamilies() {
+        let list = document.getElementById('families-list');
+        if(!list) return;
+        list.innerHTML = '';
+        families.forEach((f, idx) => {
+            list.innerHTML += `
+                <div style="background: rgb(250, 246, 235); border-width: 1px 1px 1px 6px; border-style: solid; border-color: rgb(209, 195, 165) rgb(209, 195, 165) rgb(209, 195, 165) ${f.color}; padding: 15px; border-radius: 6px; margin-bottom: 12px; position: relative;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong style="font-size:1.1rem; color:#4a341b;">${f.nameJP}家 (${f.nameEN || '英名未設定'})</strong>
+                            <span style="display:inline-block; width:14px; height:14px; background:${f.color}; border-radius:50%; margin-left:8px; vertical-align:middle; border:1px solid #9e8b75;"></span>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button class="btn btn-sm" onclick="triggerFamilyEdit(${idx})">系譜を編集</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteFamily(${idx})">削除</button>
+                        </div>
+                    </div>
+                    <p style="font-size:0.85rem; color:#5c4732; margin-top:5px; font-style:italic; line-height:1.5;">${f.desc || '設定が記載されていません'}</p>
+                </div>
+            `;
+        });
+    }
+
+    function deleteFamily(index) {
+        let f = families[index];
+        if(f.nameJP === "その他") {
+            alert("「その他」の家系はシステム保護のため削除できません。");
+            return;
+        }
+        if(confirm(`【${f.nameJP}家】の記録を完全に削除しますか？\n現在この家系に属しているキャラクターの苗字は、自動的に「その他」へ変更されます。`)) {
+            characters.forEach(c => {
+                if(c.lastNameJP === f.nameJP) {
+                    c.lastNameJP = "その他";
+                }
+            });
+            families.splice(index, 1);
+            renderFamilies();
+            initOptions();
+            renderCharacterGrid();
+            saveAllToStorage();
+        }
+    }
+
+    function triggerFamilyEdit(idx) {
+        let f = families[idx];
+        editingFamilyIndex = idx;
+        document.getElementById('family-panel-sub-title').innerText = `【${f.nameJP}家】の系譜設定を変更中`;
+        document.getElementById('new-family-jp').value = f.nameJP;
+        document.getElementById('new-family-en').value = f.nameEN || '';
+        document.getElementById('new-family-color').value = f.color;
+        document.getElementById('new-family-desc').value = f.desc || '';
+        document.getElementById('family-save-btn').innerText = '家系を保存（上書き）';
+        document.getElementById('family-cancel-btn').style.display = 'inline-block';
+    }
+
+    function cancelFamilyEditing() {
+        editingFamilyIndex = null;
+        document.getElementById('family-panel-sub-title').innerText = '新家脈の追加・編集';
+        document.getElementById('new-family-jp').value = '';
+        document.getElementById('new-family-en').value = '';
+        document.getElementById('new-family-color').value = '#cfa851';
+        document.getElementById('new-family-desc').value = '';
+        document.getElementById('family-save-btn').innerText = '家系譜に追加';
+        document.getElementById('family-cancel-btn').style.display = 'none';
+    }
+
+    function addFamily() {
+        let jp = document.getElementById('new-family-jp').value;
+        let en = document.getElementById('new-family-en').value;
+        let color = document.getElementById('new-family-color').value;
+        let desc = document.getElementById('new-family-desc').value;
+        if(!jp) return alert('家系名（日本語）は必須です');
+
+        if(editingFamilyIndex !== null) {
+            families[editingFamilyIndex] = { nameJP: jp, nameEN: en, color: color, desc: desc };
+        } else {
+            families.push({ nameJP: jp, nameEN: en, color: color, desc: desc });
+        }
+        
+        cancelFamilyEditing();
+        renderFamilies();
+        initOptions();
+        saveAllToStorage();
+    }
+    
+    function renderSchemaElementsList() {
+        let list = document.getElementById('schema-elements-list');
+        if(!list) return;
+        list.innerHTML = '';
+
+        characterSchema.forEach((field, index) => {
+            let optionsHtml = '';
+            if(field.type === 'select') {
+                optionsHtml = `
+                    <div style="margin-top: 10px; background: #e9e0bc; padding: 10px; border-radius: 4px;">
+                        <label style="font-size:0.85rem; font-weight:bold; color:#433120;">選択肢枠の一覧 (各枠に項目名と説明文が登録できます):</label>
+                        <div id="edit-options-container-${index}" style="margin-top:5px;">
+                            ${field.options.map((opt, oIdx) => `
+                                <div class="option-manage-row">
+                                    <input type="text" value="${opt.value}" placeholder="項目値" onchange="updateSchemaOption(${index}, ${oIdx}, 'value', this.value); renderSchemaElementsList();">
+                                    <input type="text" value="${opt.desc || ''}" placeholder="説明文" onchange="updateSchemaOption(${index}, ${oIdx}, 'desc', this.value); renderSchemaElementsList();">
+                                    <button class="btn btn-danger btn-sm" onclick="deleteSchemaOption(${index}, ${oIdx})">枠削除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn btn-sm" onclick="addSchemaOptionRow(${index})" style="margin-top:5px;">＋ 新しい選択肢枠を追加</button>
+                    </div>
+                `;
+            }
+
+            list.innerHTML += `
+                <div class="schema-list-item">
+                    <div class="schema-item-header">
+                        <div>
+                            <strong style="font-size: 1.1rem; color: #4a341b;">${field.label} (${field.key})</strong>
+                            <span style="font-size: 0.8rem; background: #eae1c1; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">形式: ${field.type}</span>
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm" onclick="moveSchemaElement(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲ 上へ</button>
+                            <button class="btn btn-sm" onclick="moveSchemaElement(${index}, 1)" ${index === characterSchema.length - 1 ? 'disabled' : ''}>▼ 下へ</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteSchemaElement(${index})">この要素を完全削除</button>
+                        </div>
+                    </div>
+                    <div class="schema-edit-form" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size:0.8rem; color:#5c4732;">表示名を変更</label>
+                            <input type="text" value="${field.label}" onchange="updateSchemaField(${index}, 'label', this.value); renderSchemaElementsList();">
+                        </div>
+                        <div>
+                            <label style="font-size:0.8rem; color:#5c4732;">データキーを変更</label>
+                            <input type="text" value="${field.key}" onchange="updateSchemaField(${index}, 'key', this.value); renderSchemaElementsList();">
+                        </div>
+                        <div>
+                            <label style="font-size:0.8rem; color:#5c4732;">形式を変更</label>
+                            <select onchange="updateSchemaField(${index}, 'type', this.value); renderSchemaElementsList(); renderFormFields();">
+                                <option value="text" ${field.type === 'text' ? 'selected' : ''}>単行テキスト</option>
+                                <option value="number" ${field.type === 'number' ? 'selected' : ''}>数値入力</option>
+                                <option value="select" ${field.type === 'select' ? 'selected' : ''}>選択肢ドロップダウン</option>
+                                <option value="textarea" ${field.type === 'textarea' ? 'selected' : ''}>複数行テキスト</option>
+                            </select>
+                        </div>
+                    </div>
+                    ${optionsHtml}
+                </div>
+            `;
+        });
+    }
+
+    // 要素の並び替え用関数
+    function moveSchemaElement(index, direction) {
+        let targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= characterSchema.length) return;
+        
+        let temp = characterSchema[index];
+        characterSchema[index] = characterSchema[targetIndex];
+        characterSchema[targetIndex] = temp;
+        
+        saveAllToStorage();
+        renderSchemaElementsList();
+        renderFormFields();
+        updateSortByOptions();
+    }
+
+    function toggleNewElementOptions() {
+        let type = document.getElementById('new-element-type').value;
+        let wrapper = document.getElementById('new-element-options-wrapper');
+        if(type === 'select') {
+            wrapper.style.display = 'block';
+            if(document.getElementById('new-element-options-container').children.length === 0) addNewElementOptionRow();
+        } else {
+            wrapper.style.display = 'none';
+        }
+    }
+
+    function addNewElementOptionRow() {
+        let container = document.getElementById('new-element-options-container');
+        let rowId = Date.now().toString() + Math.random().toString(36).substring(2, 5);
+        let html = `
+            <div class="option-manage-row" id="new-opt-row-${rowId}">
+                <input type="text" class="new-element-opt-val" placeholder="項目名 (例: 得意呪文)">
+                <input type="text" class="new-element-opt-desc" placeholder="項目の説明文 (任意)">
+                <button class="btn btn-danger btn-sm" onclick="document.getElementById('new-opt-row-${rowId}').remove()">削除</button>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    function addCharacterElement() {
+        let label = document.getElementById('new-element-label').value;
+        let key = document.getElementById('new-element-key').value;
+        let type = document.getElementById('new-element-type').value;
+        if(!label || !key) return alert('要素名と要素キーは必須設計です');
+
+        let options = [];
+        if(type === 'select') {
+            document.querySelectorAll('#new-element-options-container .option-manage-row').forEach(row => {
+                let val = row.querySelector('.new-element-opt-val').value;
+                let dsc = row.querySelector('.new-element-opt-desc').value;
+                if(val) options.push({ value: val, desc: dsc });
+            });
+            if(options.length === 0) options.push({ value: '-- 選択なし --', desc: "" });
+        }
+
+        characterSchema.push({ label, key, type, options });
+        
+        document.getElementById('new-element-label').value = '';
+        document.getElementById('new-element-key').value = '';
+        document.getElementById('new-element-options-container').innerHTML = '';
+        document.getElementById('new-element-type').value = 'text';
+        toggleNewElementOptions();
+
+        renderSchemaElementsList();
+        renderFormFields();
+        updateSortByOptions();
+        saveAllToStorage();
+    }
+
+    function deleteSchemaElement(index) {
+        if(confirm('この編纂要素を切り離しますか？')) {
+            characterSchema.splice(index, 1);
+            renderSchemaElementsList();
+            renderFormFields();
+            updateSortByOptions();
+            saveAllToStorage();
+        }
+    }
+
+    function updateSchemaField(index, prop, value) {
+        let oldKey = characterSchema[index].key;
+        
+        // データキーが変更された場合、全キャラクターの既存データを新しいキーへ引き継ぐ
+        if (prop === 'key' && oldKey !== value) {
+            if (characterSchema.some((field, idx) => idx !== index && field.key === value)) {
+                alert('その要素キーは既に存在します。');
+                return;
+            }
+            characters.forEach(c => {
+                if (c[oldKey] !== undefined) {
+                    c[value] = c[oldKey];
+                    delete c[oldKey];
+                }
+            });
+        }
+
+        characterSchema[index][prop] = value;
+        saveAllToStorage();
+        renderFormFields();
+        updateSortByOptions();
+    }
+
+    function updateSchemaOption(sIdx, oIdx, prop, value) {
+        characterSchema[sIdx].options[oIdx][prop] = value;
+        saveAllToStorage();
+        renderFormFields();
+    }
+
+    function deleteSchemaOption(sIdx, oIdx) {
+        characterSchema[sIdx].options.splice(oIdx, 1);
+        renderSchemaElementsList();
+        renderFormFields();
+        saveAllToStorage();
+    }
+
+    function addSchemaOptionRow(sIdx) {
+        if(!characterSchema[sIdx].options) characterSchema[sIdx].options = [];
+        characterSchema[sIdx].options.push({ value: '新しい選択肢', desc: "" });
+        renderSchemaElementsList();
+        renderFormFields();
+        saveAllToStorage();
+    }
+
+    function renderBaseCharacters() {
+        let list = document.getElementById('base-characters-list');
+        if(!list) return;
+        
+        let selectHtml = `
+            <div style="margin-bottom: 15px; background: #e9e0bc; padding: 12px; border-radius: 4px; border: 1px dashed #b5a788;">
+                <span style="font-weight:bold; color:#433120; display:block; margin-bottom:8px;">❖ 世代ごとの標準キャラ（基準設定）の変更</span>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+        `;
+        let genres = ["曽爺世代", "爺世代", "親世代", "子世代", "孫世代"];
+        genres.forEach(g => {
+            selectHtml += `
+                <div>
+                    <label style="font-size:0.8rem; font-weight:bold; color:#5c4732;">${g}</label>
+                    <select onchange="updateGenerationStandard('${g}', this.value)" style="padding:4px;">
+                        ${generationBases.map(b => `<option value="${b.key}" ${generationStandards[g] === b.key ? 'selected' : ''}>${b.label}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+        });
+        selectHtml += `
+                </div>
+            </div>
+        `;
+
+        list.innerHTML = selectHtml;
+
+        generationBases.forEach((b) => {
+            let isStandard = generationStandards[b.gen] === b.key;
+            let standardBadge = isStandard ? `<span style="font-size:0.8rem; background:#6e2121; color:#fff; padding:2px 6px; border-radius:4px; margin-left:8px;">★ 世代標準キャラ</span>` : '';
+
+            list.innerHTML += `
+                <div style="background: rgb(250, 246, 235); border: 1px solid rgb(209, 195, 165); padding: 15px; border-radius: 6px; margin-bottom: 12px;">
+                    <div>
+                        <strong style="font-size:1.1rem; color:#4a341b;">${b.label} (${b.key})</strong>
+                        <span style="font-size:0.8rem; background:#eae1c1; padding:2px 6px; border-radius:4px; margin-left:8px;">${b.gen} / ${b.year}年入学</span>
+                        ${standardBadge}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function updateGenerationStandard(gen, baseKey) {
+        generationStandards[gen] = baseKey;
+        saveAllToStorage();
+        renderBaseCharacters();
+        renderCharacterGrid();
+    }
+
+    // 関係設定の対象キャラ一覧をキーワードで絞り込む機能
+    function filterRelationTargets(rowId) {
+        let row = document.getElementById(`relation-row-${rowId}`);
+        if (!row) return;
+
+        let query = row.querySelector('.relation-search-input').value.toLowerCase();
+        let select = row.querySelector('.relation-target-select');
+        let selectedValue = select.value; // 現在選択中の値を保持
+
+        // 登録されている全キャラクターをあらかじめ名前でソートして取得
+        let sortedChars = characters
+            .filter(char => char.id !== editingCharacterId)
+            .sort((a, b) => {
+                let nameA = a.firstNameJP || '';
+                let nameB = b.firstNameJP || '';
+                return nameA.localeCompare(nameB, 'ja');
+            });
+
+        // 検索クエリでフィルタリング
+        let filtered = sortedChars.filter(c => {
+            let fullNameJP = (c.firstNameJP + (c.lastNameJP || '')).toLowerCase();
+            let fullNameEN = ((c.firstNameEN || '') + (c.lastNameEN || '')).toLowerCase();
+            let nickname = (c.nickname || '').toLowerCase();
+            return fullNameJP.includes(query) || fullNameEN.includes(query) || nickname.includes(query);
+        });
+
+        // セレクトボックスのオプションを再構築
+        let html = `<option value="NEW">-- 新規キャラクターを登録 --</option>`;
+        filtered.forEach(c => {
+            html += `<option value="${c.id}">${c.firstNameJP} ${c.lastNameJP || ''}</option>`;
+        });
+        select.innerHTML = html;
+
+        // 絞り込み後、以前選んでいたキャラクターがまだ候補リストにいれば、選択状態を維持する
+        if (Array.from(select.options).some(opt => opt.value === selectedValue)) {
+            select.value = selectedValue;
+        } else {
+            select.value = "NEW";
+        }
+        toggleRelationTargetInput(rowId);
+    }
+
+    // 中心相関図描画処理（複数因縁の自動統合 ＆ 因縁詳細メモの描画対応）
+    function renderRelationMap() {
+        let select = document.getElementById('focus-char-select');
+        if(!select) return;
+
+        let currentFocus = select.value;
+        select.innerHTML = '';
+        
+        // 相関図のフォーカス対象選択リストも五十音順に並べる
+        let sortedListForFocus = [...characters].sort((a, b) => {
+            let nameA = a.firstNameJP || '';
+            let nameB = b.firstNameJP || '';
+            return nameA.localeCompare(nameB, 'ja');
+        });
+
+        sortedListForFocus.forEach(c => {
+            select.innerHTML += `<option value="${c.id}">${c.firstNameJP} ${c.lastNameJP || ''}</option>`;
+        });
+
+        if(currentFocus && characters.some(c => c.id === currentFocus)) select.value = currentFocus;
+
+        let wrapper = document.getElementById('relation-map-wrapper');
+        if(!wrapper) return;
+
+        let focusId = select.value;
+        let c = characters.find(char => char.id === focusId);
+        if(!c) {
+            wrapper.innerHTML = '<p style="color: #a59381; text-align: center; font-style: italic;">キャラクターが登録されていません。</p>';
+            return;
+        }
+
+        let relationsHtml = '';
+        if (c.relations && c.relations.length > 0) {
+            let groupedRelations = {};
+            c.relations.forEach(r => {
+                let targetChar = characters.find(tc => tc.id === r.targetId);
+                if (targetChar) {
+                    if (!groupedRelations[r.targetId]) {
+                        groupedRelations[r.targetId] = {
+                            char: targetChar,
+                            types: [],
+                            memos: [],
+                            maxImportance: 0
+                        };
+                    }
+                    if (r.type && !groupedRelations[r.targetId].types.includes(r.type)) {
+                        groupedRelations[r.targetId].types.push(r.type);
+                    }
+                    if (r.memo && !groupedRelations[r.targetId].memos.includes(r.memo)) {
+                        groupedRelations[r.targetId].memos.push(r.memo);
+                    }
+                    let imp = parseInt(r.importance) || 3;
+                    if (imp > groupedRelations[r.targetId].maxImportance) {
+                        groupedRelations[r.targetId].maxImportance = imp;
+                    }
+                }
+            });
+
+            let sortedList = Object.values(groupedRelations).sort((a, b) => b.maxImportance - a.maxImportance);
+
+            if (sortedList.length > 0) {
+                sortedList.forEach(g => {
+                    let typeStr = g.types.join(' 、 ');
+                    let memoStr = g.memos.length > 0 ? `<div style="font-size:0.8rem; color:#a59381; margin-top:3px; font-style:italic;">詳細: ${g.memos.join(' / ')}</div>` : '';
+                    let impBadge = g.maxImportance === 5 ? ' <span style="color:#ffd700; font-size:0.75rem;">[宿命]</span>' : (g.maxImportance === 1 ? ' <span style="color:#7f8c8d; font-size:0.75rem;">[薄縁]</span>' : '');
+                    relationsHtml += `
+                        <div style="background: #231911; border: 1px solid var(--border-color); padding: 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                            <div style="flex-grow: 1;">
+                                <span style="color: var(--gold); font-weight: bold;">➔ ${typeStr}${impBadge}</span>
+                                ${memoStr}
+                            </div>
+                            <span style="color: var(--text-light); flex-shrink: 0;">${g.char.firstNameJP} ${g.char.lastNameJP || ''} (${g.char.house})</span>
+                        </div>
+                    `;
+                });
+            } else {
+                relationsHtml = '<p style="color: #a59381; text-align: center; font-style: italic;">因縁相関がありません。</p>';
+            }
+        } else {
+            relationsHtml = '<p style="color: #a59381; text-align: center; font-style: italic;">因縁相関がありません。</p>';
+        }
+
+        wrapper.innerHTML = `
+            <div style="background: rgba(207,168,81,0.1); border: 2px solid var(--gold); border-radius: 8px; padding: 20px; text-align: center; min-width: 200px;">
+                <h3 style="color: var(--gold-bright);">${c.firstNameJP} ${c.lastNameJP || ''}</h3>
+                <span style="font-size: 0.8rem; color: #a59381;">${c.house}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 500px;">
+                ${relationsHtml}
+            </div>
+        `;
+    }
+
+    function exportAllData() {
+        let data = { characters, families, generationBases, generationStandards, characterSchema };
+        document.getElementById('output-raw-json').value = JSON.stringify(data, null, 4);
+    }
+
+    // 羊皮紙（JSON）から復元
+    function importAllData() {
+        let raw = document.getElementById('output-raw-json').value;
+        if(!raw) return alert('データを貼り付けてください');
+        try {
+            let data = JSON.parse(raw);
+            if(data.characters) characters = data.characters;
+            if(data.families) families = data.families;
+            if(data.generationBases) generationBases = data.generationBases;
+            if(data.generationStandards) generationStandards = data.generationStandards;
+            if(data.characterSchema) characterSchema = data.characterSchema;
+            
+            normalizeData();
+            initOptions();
+            initFamilyColorPresets();
+            renderFormFields();
+            renderSchemaElementsList();
+            renderBaseCharacters();
+            renderFamilies();
+            renderCharacterGrid();
+            renderRelationMap();
+            alert('羊皮紙の復元に成功しました！');
+        } catch(e) {
+            alert('データの解析に失敗しました。');
+        }
+        saveAllToStorage();
+    }
+
+    function exportSingleCharacterSheet(id) {
+        let c = characters.find(char => char.id === id);
+        if(!c) return;
+        document.getElementById('output-raw-json').value = JSON.stringify(c, null, 4);
+        switchTab('tab-output');
+    }
+
+    function saveAllToStorage() {
+        let data = { characters, families, generationBases, generationStandards, characterSchema };
+        localStorage.setItem('hogwarts_codex_data', JSON.stringify(data));
+    }
+
+    function loadAllFromStorage() {
+        let raw = localStorage.getItem('hogwarts_codex_data');
+        if(!raw) return; 
+        try {
+            let data = JSON.parse(raw);
+            if(data.characters) characters = data.characters;
+            if(data.families) families = data.families;
+            if(data.generationBases) generationBases = data.generationBases;
+            if(data.generationStandards) generationStandards = data.generationStandards;
+            if(data.characterSchema) characterSchema = data.characterSchema;
+        } catch(e) {
+            console.error("データ復元に失敗しました。", e);
+        }
+    }
+    
+    // クリップボードへ一発コピー
+    function copyToClipboard() {
+        let textarea = document.getElementById('output-raw-json');
+        if (!textarea.value) {
+            alert('コピーするデータがありません。先にエクスポートを実行してください。');
+            return;
+        }
+        navigator.clipboard.writeText(textarea.value).then(() => {
+            alert('羊皮紙データをクリップボードにコピーしました！');
+        }).catch(err => {
+            alert('コピーに失敗しました。お使いのブラウザの権限設定を確認してください。');
+        });
+    }
+
+    // クリップボードから一発貼り付け
+    function pasteFromClipboard() {
+        let textarea = document.getElementById('output-raw-json');
+        navigator.clipboard.readText().then(text => {
+            textarea.value = text;
+            alert('クリップボードから羊皮紙データを貼り付けました。続けて「復元（インポート）」を実行してください。');
+        }).catch(err => {
+            alert('クリップボードからの読み取りに失敗しました。手動でペースト（Ctrl+V）してください。');
+        });
+    }
+
+    // エクスポート対象の魔法使い選択UIを生成（五十音順にソート）
+    function renderExportSelector() {
+        let container = document.getElementById('export-selector-container');
+        if (!container) return;
+        if (characters.length === 0) {
+            container.innerHTML = '<p style="color: #8b7355; font-style: italic; font-size: 0.9rem;">登録されている魔法使いがいません。</p>';
+            return;
+        }
+
+        // キャラクターをファーストネームの五十音順（日本語）に並べ替え
+        let sortedExportChars = [...characters].sort((a, b) => {
+            let nameA = a.firstNameJP || '';
+            let nameB = b.firstNameJP || '';
+            return nameA.localeCompare(nameB, 'ja');
+        });
+
+        let html = '';
+        sortedExportChars.forEach(c => {
+            html += `
+                <label style="display: block; cursor: pointer; color: var(--text-dark); font-size: 0.95rem; background: #eedfad; padding: 6px 10px; border-radius: 4px; border: 1px solid #cfc29b; margin-bottom: 2px;">
+                    <input type="checkbox" class="export-char-checkbox" value="${c.id}" style="margin-right: 8px; transform: scale(1.1); vertical-align: middle;">
+                    ${c.firstNameJP} ${c.lastNameJP || ''} (${c.house || '寮なし'})
+                </label>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 選択されたキャラクター＋関連家系のみの部分エクスポート
+    function exportSelectedCharacters() {
+        let checkboxes = document.querySelectorAll('.export-char-checkbox:checked');
+        if (checkboxes.length === 0) {
+            alert('書き出したい人物を最低1人選択してください。');
+            return;
+        }
+
+        let selectedIds = Array.from(checkboxes).map(cb => cb.value);
+        
+        // 1. 選択されたキャラクターのみを抽出
+        let selectedChars = characters.filter(c => selectedIds.includes(c.id));
+
+        // 2. 抽出したキャラクターに関連する家系のみをフィルタリング
+        let activeFamilyNames = [...new Set(selectedChars.map(c => c.lastNameJP).filter(Boolean))];
+        let selectedFamilies = families.filter(f => activeFamilyNames.includes(f.nameJP));
+        
+        // 「その他」などの基本家系が漏れている場合は一応補完
+        if (!selectedFamilies.some(f => f.nameJP === 'その他')) {
+            let otherFamily = families.find(f => f.nameJP === 'その他');
+            if (otherFamily) selectedFamilies.push(otherFamily);
+        }
+
+        // 3. データの書き出し（システム構造を破壊しないよう、スキーマ情報や設定も同梱）
+        let partialData = {
+            characters: selectedChars,
+            families: selectedFamilies,
+            generationBases: generationBases,
+            generationStandards: generationStandards,
+            characterSchema: characterSchema
+        };
+
+        document.getElementById('output-raw-json').value = JSON.stringify(partialData, null, 4);
+        alert(`${selectedChars.length}名の魔法使いデータを抽出・出力しました。上のコピーボタンでコピーできます。`);
+    }
+</script>
+
+</body>
+</html>

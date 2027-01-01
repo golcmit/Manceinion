@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables (secrets / local config)
+.env
+.env.local
+.env.*.local
+
+# Nix
+result
+result-*
+
+# Misc
+.DS_Store
+*.log
