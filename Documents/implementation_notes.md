@@ -1,0 +1,69 @@
+# Implementation Notes (Phase 1)
+
+本ドキュメントは、Manceinion（Hogwarts Archives）の Phase 1 実装内容・構成・運用上の注意点をまとめた実装メモです。
+
+## 1. 現在のステータス
+
+- **本番環境**: Vercel（フロントエンド） + Supabase Cloud（PostgreSQL / Auth）で稼働確認済み
+- **実装済み範囲（Phase 1 Must 要件）**:
+  - Google OAuth / マジックリンク（＋確認コード OTP）による認証
+  - オーナーシップ制御付きキャラクター＆杖の CRUD
+  - 英国学年度ドメイン計算エンジン（9月1日境界・ハーマイオニー型検証済み）
+  - 表記揺れ吸収検索・所属寮(OR)/血統/作者フィルタ・タイムライン在籍検索・同時期在学者表示
+  - `Muggle` / `Squib` に対する血統整合性制約（UI + Server Action + DB トリガー/CHECK 制約の三層防御）
+
+---
+
+## 2. ディレクトリ・ファイル構成
+
+| パス | 役割 |
+| :--- | :--- |
+| `flake.nix` | Nix 開発シェル（`nodejs_22`, `pnpm`, `postgresql_16`, `supabase-cli`） |
+| `supabase/migrations/0001_initial_schema.sql` | 初期スキーマ（`pg_trgm`, ENUM, `users`/`wands`/`characters`, トリガー, RLS） |
+| `supabase/migrations/0002_grant_authenticated_privileges.sql` | `authenticated` ロールへのテーブル・関数 `GRANT` 権限付与と既存ユーザー補完 |
+| `src/lib/domain/school-year.ts` | 英国学年度計算・世代双方向算出・在籍状況・同時期在籍・血統正規化（純粋関数） |
+| `src/lib/domain/school-year.test.ts` | Vitest ユニットテスト（12ケース） |
+| `src/lib/supabase/database.types.ts` | PostgreSQL スキーマと対応する TypeScript 型定義 |
+| `src/lib/supabase/client.ts` / `server.ts` | ブラウザ用・サーバー用 Supabase SSR クライアント |
+| `src/proxy.ts` | Next.js 16 Proxy による Supabase セッション Cookie の自動リフレッシュ |
+| `src/app/login/page.tsx` | ログイン画面（Google OAuth / マジックリンク / OTP 確認コード） |
+| `src/app/auth/callback/route.ts` | OAuth (`code`) / マジックリンク (`token_hash`) コールバック処理 |
+| `src/app/auth/signout/route.ts` | ログアウト処理 |
+| `src/app/actions/characters.ts` | キャラクター・杖の CRUD およびプロフィール更新用 Server Actions |
+| `src/app/page.tsx` | メイン画面（RSC による認証チェックと初期データ取得） |
+| `src/components/CharacterExplorer.tsx` | 検索・ファセット絞り込み・タイムライン検索・一覧＆詳細分割ビュー |
+| `src/components/CharacterFormModal.tsx` | 新規登録・編集モーダル（生年月日自動算出・世代逆算・血統ロック） |
+| `src/app/globals.css` | `Reference/index.html` ベースのクラシック・ダーク＆各寮カラーのデザイントークン |
+
+---
+
+## 3. 環境変数
+
+ローカルでは `.env.local`（Git 除外済み）、本番では Vercel の Environment Variables に以下を設定します。
+
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase のベース URL（例: `https://<project-ref>.supabase.co`。**末尾に `/rest/v1/` は付けない**）
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase の Publishable Key（`sb_publishable_...`）
+
+---
+
+## 4. ハマりポイント・運用メモ
+
+1. **PostgreSQL のテーブル `GRANT` 権限（`42501 permission denied`）**
+   - PostgreSQL は RLS ポリシーの評価より先にロールのテーブル権限（`GRANT`）を検証する。
+   - Supabase の SQL Editor で新規作成したテーブルには `authenticated` ロールの `GRANT` が自動付与されない場合があるため、`0002_grant_authenticated_privileges.sql` のように明示的に `GRANT` し、必要に応じて `NOTIFY pgrst, 'reload schema';` で PostgREST のキャッシュを再読み込みする。
+2. **マジックリンクの送信制限と自動消費（`otp_expired` / `email rate limit exceeded`）**
+   - Supabase 標準（組み込み）SMTP はテスト用のため、プロジェクト全体で **1時間あたり約2通** の厳しいレート制限がある。
+   - メールを別端末へチャット転送すると、URL プレビュー機能がリンク先を自動アクセスして1回限りのトークンを消費してしまうことがある。
+   - 対策として **Google OAuth ログイン** をメインに採用し、メール運用時はカスタム SMTP（Resend 等）やメールテンプレートへの確認コード（`{{ .Token }}`）追加で回避する。
+3. **管理者（`Admin`）ロールの付与**
+   - 新規サインアップユーザーはトリガー `handle_new_auth_user()` により自動で `public.users` に `role = 'Creator'` として作成される。
+   - 管理者にする場合は Supabase ダッシュボードの **Table Editor → `users`** で該当ユーザーの `role` を `Admin` に変更する。
+4. **Supabase Auth の URL 設定**
+   - `Authentication → URL Configuration` の **Site URL** に本番 URL、**Redirect URLs** に `https://<domain>/auth/callback` と `http://localhost:3000/auth/callback` を登録しておく。
+
+---
+
+## 5. 今後の拡張候補
+
+- **Phase 1 磨き込み**: ヘッダーからのユーザー名変更 UI、原作主要事件年表の対照表示、家系マスタの分離
+- **Phase 2**: 人物間の関係性（有向グラフ構造）と相関図機能
