@@ -33,7 +33,7 @@
 | `src/app/page.tsx` | メイン画面（RSC による認証チェックと初期データ取得） |
 | `src/components/CharacterExplorer.tsx` | 検索・ファセット絞り込み・タイムライン検索・一覧＆詳細分割ビュー |
 | `src/components/CharacterFormModal.tsx` | 新規登録・編集モーダル（生年月日自動算出・世代逆算・血統ロック） |
-| `src/app/globals.css` | `Reference/index.html` ベースのクラシック・ダーク＆各寮カラーのデザイントークン |
+| `src/app/globals.css` | モノトーン・ダーク基調＆各寮アクセントカラーのデザイントークン（`Cormorant Garamond` + `Inter` / `Noto Sans JP`） |
 
 ---
 

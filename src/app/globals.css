@@ -1,23 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0d0b09;
-  --foreground: #f4edd8;
-  --surface: #1b140e;
-  --surface-elevated: #251b12;
-  --parchment: #f4edd8;
-  --parchment-dark: #e5d8b8;
-  --gold: #cfa851;
-  --gold-bright: #ffd700;
-  --border: #5c4a37;
-  --muted: #a69882;
+  /* Monochrome dark palette */
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --surface: #111114;
+  --surface-elevated: #18181c;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
 
-  /* House symbol colors */
-  --house-gryffindor: #740001;
-  --house-slytherin: #1a472a;
-  --house-ravenclaw: #0e1a40;
-  --house-hufflepuff: #ecb939;
-  --house-none: #3d3d3d;
+  /* House accent colors (refined for monochrome dark) */
+  --house-gryffindor: #b91c1c;
+  --house-slytherin: #059669;
+  --house-ravenclaw: #2563eb;
+  --house-hufflepuff: #ca8a04;
+  --house-none: #52525b;
 }
 
 @theme inline {
@@ -25,23 +24,47 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
-  --color-parchment: var(--parchment);
-  --color-parchment-dark: var(--parchment-dark);
-  --color-gold: var(--gold);
-  --color-gold-bright: var(--gold-bright);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
 
   --color-gryffindor: var(--house-gryffindor);
   --color-slytherin: var(--house-slytherin);
   --color-ravenclaw: var(--house-ravenclaw);
   --color-hufflepuff: var(--house-hufflepuff);
   --color-no-house: var(--house-none);
+
+  --font-sans: var(--font-inter), var(--font-noto-sans-jp), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
 }
 
 body {
   background-color: var(--background);
-  background-image: radial-gradient(circle at top, #251b12 0%, #0d0b09 70%);
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(9, 9, 11, 0) 65%
+  );
   color: var(--foreground);
   min-height: 100vh;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
 }

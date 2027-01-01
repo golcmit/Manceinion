@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 type OAuthProvider = "google" | "discord";
 
@@ -114,36 +114,44 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <div className="rounded-lg border border-border bg-surface/90 p-8 shadow-2xl">
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-16">
+      <div className="rounded-xl border border-border bg-surface/90 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold">
-            <Sparkles className="h-6 w-6" />
+          {/* Subtle 4-house emblem dots */}
+          <div
+            className="mx-auto flex items-center justify-center gap-2"
+            aria-hidden="true"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-gryffindor" />
+            <span className="h-1.5 w-1.5 rounded-full bg-slytherin" />
+            <span className="h-1.5 w-1.5 rounded-full bg-ravenclaw" />
+            <span className="h-1.5 w-1.5 rounded-full bg-hufflepuff" />
           </div>
-          <p className="mt-4 text-xs tracking-[0.28em] uppercase text-gold/80">
+
+          <p className="mt-5 text-[11px] font-medium tracking-[0.32em] uppercase text-subtle">
             Hogwarts Archives
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-wider text-gold">
+          <h1 className="mt-1.5 font-serif text-4xl font-medium tracking-[0.06em] text-foreground">
             Manceinion
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
+          <p className="mt-3 text-xs leading-relaxed text-muted">
             Google または Discord アカウントでログインしてください。
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mt-6 flex items-start gap-2 rounded-md border border-red-500/40 bg-red-950/40 p-3 text-xs leading-relaxed text-red-200">
+          <div className="mt-6 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="mt-7 space-y-3">
+        <div className="mt-8 space-y-2.5">
           <button
             type="button"
             onClick={() => handleOAuthLogin("google")}
             disabled={loadingProvider !== null}
-            className="flex w-full items-center justify-center gap-2.5 rounded-md border border-border bg-parchment px-4 py-2.5 text-sm font-semibold text-background transition hover:bg-parchment-dark disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <GoogleIcon />
             <span>
@@ -157,7 +165,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => handleOAuthLogin("discord")}
             disabled={loadingProvider !== null}
-            className="flex w-full items-center justify-center gap-2.5 rounded-md border border-[#5865F2]/60 bg-[#5865F2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4752C4] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#5865F2]/50 bg-[#5865F2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#4752C4] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <DiscordIcon />
             <span>

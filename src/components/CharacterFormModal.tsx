@@ -36,6 +36,9 @@ const HOUSE_OPTIONS: { value: HouseType; label: string }[] = [
   { value: "None", label: "所属なし (None)" },
 ];
 
+const INPUT_CLASS =
+  "mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none";
+
 interface CharacterFormModalProps {
   mode: "create" | "edit";
   initialCharacter?: CharacterWithRelations | null;
@@ -182,26 +185,34 @@ export function CharacterFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl shadow-black/60">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 className="font-serif text-lg font-semibold text-gold">
-            {mode === "create" ? "新規キャラクター登録" : "キャラクター編集"}
-          </h2>
+        <div className="flex items-center justify-between border-b border-border/80 px-6 py-4">
+          <div>
+            <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-subtle">
+              {mode === "create" ? "New Entry" : "Edit Entry"}
+            </p>
+            <h2 className="mt-0.5 text-base font-semibold text-foreground">
+              {mode === "create" ? "新規キャラクター登録" : "キャラクター編集"}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="rounded p-1 text-muted hover:bg-surface-elevated hover:text-foreground"
+            className="rounded-lg p-1.5 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto px-6 py-5 space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 overflow-y-auto px-6 py-5"
+        >
           {errorMessage && (
-            <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
+            <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <span>{errorMessage}</span>
             </div>
@@ -209,13 +220,14 @@ export function CharacterFormModal({
 
           {/* 基本名称 */}
           <section className="space-y-3">
-            <h3 className="text-xs font-semibold tracking-wider uppercase text-gold/80">
+            <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
               基本情報・名称
             </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="block text-xs text-muted">
-                  原語フルネーム (Full Name) <span className="text-red-400">*</span>
+                  原語フルネーム (Full Name){" "}
+                  <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -223,27 +235,31 @@ export function CharacterFormModal({
                   placeholder="例: Harry James Potter"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
-                <label className="block text-xs text-muted">原語名 (First Name)</label>
+                <label className="block text-xs text-muted">
+                  原語名 (First Name)
+                </label>
                 <input
                   type="text"
                   placeholder="例: Harry"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
-                <label className="block text-xs text-muted">原語姓 (Last Name)</label>
+                <label className="block text-xs text-muted">
+                  原語姓 (Last Name)
+                </label>
                 <input
                   type="text"
                   placeholder="例: Potter"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
@@ -255,7 +271,7 @@ export function CharacterFormModal({
                   placeholder="例: ハリー・ポッター"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
@@ -267,7 +283,7 @@ export function CharacterFormModal({
                   placeholder="例: 生き残った男の子, ハリー"
                   value={alias}
                   onChange={(e) => setAlias(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
@@ -279,31 +295,31 @@ export function CharacterFormModal({
                   placeholder="例: Potter, Black"
                   value={houseOfOrigin}
                   onChange={(e) => setHouseOfOrigin(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
-                <label className="block text-xs text-muted">性別 (Gender)</label>
+                <label className="block text-xs text-muted">
+                  性別 (Gender)
+                </label>
                 <input
                   type="text"
                   placeholder="例: 男性 / 女性 / その他"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
           </section>
 
           {/* 英国学年度・生年月日 */}
-          <section className="space-y-3 rounded-md border border-border/70 bg-background/50 p-4">
-            <div className="flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-gold" />
-              <h3 className="text-xs font-semibold tracking-wider uppercase text-gold/90">
-                英国学年度（9月1日境界自動算出）
-              </h3>
+          <section className="space-y-3.5 rounded-lg border border-border/80 bg-background/60 p-4">
+            <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
+              <Calculator className="h-3.5 w-3.5" />
+              <h3>英国学年度（9月1日境界自動算出）</h3>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="block text-xs text-muted">
                   生年月日 (YYYY-MM-DD・任意)
@@ -312,7 +328,7 @@ export function CharacterFormModal({
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
                 {dobError && (
                   <p className="mt-1 text-xs text-red-400">{dobError}</p>
@@ -330,10 +346,10 @@ export function CharacterFormModal({
                   disabled={dobDerivedYear !== null}
                   value={effectiveEnrolmentYear}
                   onChange={(e) => setYearOfEnrolment(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none disabled:opacity-60"
+                  className={`${INPUT_CLASS} tabular-nums disabled:opacity-50`}
                 />
                 {dobDerivedYear !== null && (
-                  <p className="mt-1 text-[11px] text-gold/90">
+                  <p className="mt-1.5 text-[11px] text-muted tabular-nums">
                     生年月日から自動算出: {dobDerivedYear}年9月入学
                   </p>
                 )}
@@ -341,14 +357,14 @@ export function CharacterFormModal({
             </div>
 
             {/* 世代からの逆算ツール */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3 text-xs">
-              <span className="text-muted">世代から逆算:</span>
+            <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3 text-xs">
+              <span className="text-subtle">世代から逆算:</span>
               <select
                 value={genBase}
                 onChange={(e) =>
                   setGenBase(e.target.value as "harry" | "marauders")
                 }
-                className="rounded border border-border bg-background px-2 py-1 text-foreground"
+                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-foreground focus:border-border-strong focus:outline-none"
               >
                 <option value="harry">ハリー世代 (1991)</option>
                 <option value="marauders">親世代 (1971)</option>
@@ -357,24 +373,27 @@ export function CharacterFormModal({
                 type="number"
                 value={genOffset}
                 onChange={(e) => setGenOffset(Number(e.target.value))}
-                className="w-20 rounded border border-border bg-background px-2 py-1 text-foreground"
+                className="w-20 rounded-lg border border-border bg-surface px-2.5 py-1 text-foreground tabular-nums focus:border-border-strong focus:outline-none"
                 aria-label="学年差（+で先輩、-で後輩）"
               />
               <button
                 type="button"
                 onClick={applyRelativeGeneration}
-                className="rounded border border-gold/50 px-2.5 py-1 text-gold hover:bg-gold/10"
+                className="rounded-lg border border-border bg-surface-elevated px-2.5 py-1 font-medium text-foreground transition hover:border-border-strong hover:bg-zinc-800"
               >
                 入学年に反映
               </button>
             </div>
 
             {Number.isInteger(effectiveEnrolmentYear) && (
-              <div className="flex flex-wrap gap-3 text-xs text-muted">
-                <span className="rounded bg-surface-elevated px-2 py-0.5 text-gold">
-                  {formatRelativeGenerationLabel(effectiveEnrolmentYear, "harry")}
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-foreground">
+                  {formatRelativeGenerationLabel(
+                    effectiveEnrolmentYear,
+                    "harry"
+                  )}
                 </span>
-                <span className="rounded bg-surface-elevated px-2 py-0.5 text-foreground/80">
+                <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-muted">
                   {formatRelativeGenerationLabel(
                     effectiveEnrolmentYear,
                     "marauders"
@@ -386,10 +405,10 @@ export function CharacterFormModal({
 
           {/* 血統・所属寮・科目 */}
           <section className="space-y-3">
-            <h3 className="text-xs font-semibold tracking-wider uppercase text-gold/80">
+            <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
               血統・所属寮・得意科目
             </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="block text-xs text-muted">
                   血統 (Pedigree) <span className="text-red-400">*</span>
@@ -399,7 +418,7 @@ export function CharacterFormModal({
                   onChange={(e) =>
                     handlePedigreeChange(e.target.value as PedigreeType)
                   }
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 >
                   {PEDIGREE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -409,12 +428,14 @@ export function CharacterFormModal({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-muted">所属寮 (House)</label>
+                <label className="block text-xs text-muted">
+                  所属寮 (House)
+                </label>
                 <select
                   value={isNonMagical ? "None" : house}
                   disabled={isNonMagical}
                   onChange={(e) => setHouse(e.target.value as HouseType)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none disabled:opacity-50"
+                  className={`${INPUT_CLASS} disabled:opacity-50`}
                 >
                   {HOUSE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -423,7 +444,7 @@ export function CharacterFormModal({
                   ))}
                 </select>
                 {isNonMagical && (
-                  <p className="mt-1 text-[11px] text-amber-300/90">
+                  <p className="mt-1.5 text-[11px] text-amber-300/90">
                     Muggle / Squib のため所属なし・杖なしに固定されます
                   </p>
                 )}
@@ -435,7 +456,7 @@ export function CharacterFormModal({
                   placeholder="例: 闇の魔術に対する防衛術"
                   value={favSub}
                   onChange={(e) => setFavSub(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
@@ -445,34 +466,34 @@ export function CharacterFormModal({
                   placeholder="例: 魔法薬学"
                   value={worstSub}
                   onChange={(e) => setWorstSub(e.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
           </section>
 
           {/* 杖 (Wand) */}
-          <section className="space-y-3 rounded-md border border-border/70 bg-background/50 p-4">
-            <div className="flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-gold" />
-              <h3 className="text-xs font-semibold tracking-wider uppercase text-gold/90">
-                杖 (Wand・任意)
-              </h3>
+          <section className="space-y-3.5 rounded-lg border border-border/80 bg-background/60 p-4">
+            <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
+              <Wand2 className="h-3.5 w-3.5" />
+              <h3>杖 (Wand・任意)</h3>
             </div>
             {isNonMagical ? (
-              <p className="text-xs text-muted">
+              <p className="text-xs text-subtle">
                 血統が Muggle または Squib の場合、杖は所持できません。
               </p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs text-muted">木材 (Wood)</label>
+                  <label className="block text-xs text-muted">
+                    木材 (Wood)
+                  </label>
                   <input
                     type="text"
                     placeholder="例: 柊"
                     value={wandWood}
                     onChange={(e) => setWandWood(e.target.value)}
-                    className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                    className={INPUT_CLASS}
                   />
                 </div>
                 <div>
@@ -482,11 +503,13 @@ export function CharacterFormModal({
                     placeholder="例: 不死鳥の尾羽根"
                     value={wandCore}
                     onChange={(e) => setWandCore(e.target.value)}
-                    className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                    className={INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-muted">長さ (インチ等)</label>
+                  <label className="block text-xs text-muted">
+                    長さ (インチ等)
+                  </label>
                   <input
                     type="number"
                     step="0.25"
@@ -494,7 +517,7 @@ export function CharacterFormModal({
                     placeholder="例: 11"
                     value={wandLength}
                     onChange={(e) => setWandLength(e.target.value)}
-                    className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
                 <div>
@@ -504,17 +527,19 @@ export function CharacterFormModal({
                     placeholder="例: しなやか"
                     value={wandFlexibility}
                     onChange={(e) => setWandFlexibility(e.target.value)}
-                    className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                    className={INPUT_CLASS}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs text-muted">由来・特記事項</label>
+                  <label className="block text-xs text-muted">
+                    由来・特記事項
+                  </label>
                   <input
                     type="text"
                     placeholder="例: オリバンダー製"
                     value={wandDescription}
                     onChange={(e) => setWandDescription(e.target.value)}
-                    className="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -523,7 +548,7 @@ export function CharacterFormModal({
 
           {/* 設定詳細 */}
           <section className="space-y-2">
-            <label className="block text-xs font-semibold tracking-wider uppercase text-gold/80">
+            <label className="block text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
               設定詳細・フレーバーテキスト (Notes)
             </label>
             <textarea
@@ -531,23 +556,23 @@ export function CharacterFormModal({
               placeholder="キャラクターの経歴、性格、特記事項など..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-gold focus:outline-none"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
             />
           </section>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-border/80 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded border border-border px-4 py-2 text-sm text-muted hover:bg-surface-elevated hover:text-foreground"
+              className="rounded-lg border border-border bg-background px-4 py-2 text-xs font-medium text-muted transition hover:border-border-strong hover:text-foreground"
             >
               キャンセル
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded bg-gold px-5 py-2 text-sm font-semibold text-background transition hover:bg-gold-bright disabled:opacity-60"
+              className="rounded-lg bg-foreground px-5 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
             >
               {submitting
                 ? "保存中..."
