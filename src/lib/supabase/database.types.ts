@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type UserRole = "Admin" | "Creator" | "Viewer";
+export type UserRole = "Admin" | "Creator" | "Viewer" | "Pending";
 
 export type PedigreeType =
   | "Pure-blood"
@@ -31,6 +31,7 @@ export interface Database {
           user_id: string;
           display_name: string;
           role: UserRole;
+          is_profile_initialized: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -38,6 +39,7 @@ export interface Database {
           user_id: string;
           display_name: string;
           role?: UserRole;
+          is_profile_initialized?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -45,6 +47,7 @@ export interface Database {
           user_id?: string;
           display_name?: string;
           role?: UserRole;
+          is_profile_initialized?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -187,6 +190,10 @@ export interface Database {
         Returns: boolean;
       };
       can_create_content: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      is_approved_user: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };

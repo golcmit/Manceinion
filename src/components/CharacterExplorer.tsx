@@ -29,6 +29,7 @@ import {
 } from "@/lib/domain/school-year";
 import { deleteCharacterAction } from "@/app/actions/characters";
 import { CharacterFormModal } from "./CharacterFormModal";
+import { DisplayNameModal } from "./DisplayNameModal";
 import { cn } from "@/lib/utils";
 
 const HOUSES: {
@@ -132,6 +133,7 @@ export function CharacterExplorer({
     initialCharacters[0]?.character_id ?? null
   );
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [showNameModal, setShowNameModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -325,15 +327,21 @@ export function CharacterExplorer({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setShowNameModal(true)}
+              title="表示名（作者名）を変更"
+              className="group flex cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs transition hover:border-border-strong hover:bg-surface-elevated"
+            >
               <Shield className="h-3.5 w-3.5 text-subtle" />
               <span className="font-medium text-foreground">
                 {currentUser.display_name}
               </span>
+              <Edit3 className="h-3 w-3 text-subtle transition group-hover:text-foreground" />
               <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-muted">
                 {currentUser.role}
               </span>
-            </div>
+            </button>
 
             {canCreate && (
               <button
@@ -932,6 +940,22 @@ export function CharacterExplorer({
             router.refresh();
           }}
         />
+      )}
+
+      {/* Initial Onboarding or Header Display Name Modal */}
+      {!currentUser.is_profile_initialized ? (
+        <DisplayNameModal
+          mode="initial"
+          currentDisplayName={currentUser.display_name}
+        />
+      ) : (
+        showNameModal && (
+          <DisplayNameModal
+            mode="edit"
+            currentDisplayName={currentUser.display_name}
+            onClose={() => setShowNameModal(false)}
+          />
+        )
       )}
     </div>
   );

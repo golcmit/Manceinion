@@ -410,7 +410,13 @@ export async function updateProfileNameAction(
   try {
     const trimmed = displayName.trim();
     if (!trimmed) {
-      return { ok: false, error: "作者名を入力してください。" };
+      return { ok: false, error: "表示名（作者名）を入力してください。" };
+    }
+    if (trimmed.length > 40) {
+      return {
+        ok: false,
+        error: "表示名（作者名）は40文字以内で入力してください。",
+      };
     }
 
     const supabase = await createClient();
@@ -423,13 +429,24 @@ export async function updateProfileNameAction(
       return { ok: false, error: "ログインが必要です。" };
     }
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from("users")
-      .update({ display_name: trimmed })
-      .eq("user_id", user.id);
+      .update({
+        display_name: trimmed,
+        is_profile_initialized: true,
+      })
+      .eq("user_id", user.id)
+      .select("user_id")
+      .maybeSingle();
 
     if (error) {
-      return { ok: false, error: `作者名の更新に失敗しました: ${error.message}` };
+      return { ok: false, error: `表示名の更新に失敗しました: ${error.message}` };
+    }
+    if (!updated) {
+      return {
+        ok: false,
+        error: "表示名の更新権限がないか、対象のユーザーが見つかりませんでした。",
+      };
     }
 
     revalidatePath("/");

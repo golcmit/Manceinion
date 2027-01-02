@@ -6,7 +6,7 @@
 
 - **本番環境**: Vercel（フロントエンド） + Supabase Cloud（PostgreSQL / Auth）で稼働確認済み
 - **実装済み範囲（Phase 1 Must 要件）**:
-  - Google OAuth / Discord OAuth による認証
+  - Google OAuth / Discord OAuth による認証(マジックリンク機能は削除)
   - オーナーシップ制御付きキャラクター＆杖の CRUD
   - 英国学年度ドメイン計算エンジン（9月1日境界・ハーマイオニー型検証済み）
   - 表記揺れ吸収検索・所属寮(OR)/血統/作者フィルタ・タイムライン在籍検索・同時期在学者表示

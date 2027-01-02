@@ -18,37 +18,36 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  const [{ data: profile }, { data: authors }, { data: characters }] =
-    await Promise.all([
-      supabase
-        .from("users")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("users")
-        .select("user_id, display_name, role")
-        .order("display_name", { ascending: true }),
-      supabase
-        .from("characters")
-        .select(
-          `
+  const { data: profile } = await supabase
+    .from("users")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!profile || profile.role === "Pending") {
+    redirect("/pending");
+  }
+
+  const [{ data: authors }, { data: characters }] = await Promise.all([
+    supabase
+      .from("users")
+      .select("user_id, display_name, role")
+      .neq("role", "Pending")
+      .order("display_name", { ascending: true }),
+    supabase
+      .from("characters")
+      .select(
+        `
           *,
           author:users!characters_author_id_fkey(user_id, display_name, role),
           wand:wands!characters_wand_id_fkey(*)
         `
-        )
-        .order("year_of_enrolment", { ascending: true })
-        .order("full_name", { ascending: true }),
-    ]);
+      )
+      .order("year_of_enrolment", { ascending: true })
+      .order("full_name", { ascending: true }),
+  ]);
 
-  const currentUser: UserRow = profile ?? {
-    user_id: user.id,
-    display_name: user.email?.split("@")[0] ?? "Creator",
-    role: "Creator",
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
+  const currentUser: UserRow = profile;
 
   return (
     <CharacterExplorer
