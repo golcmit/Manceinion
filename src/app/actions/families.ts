@@ -1,9 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
 import type { FamilyRow, PedigreeType } from "@/lib/supabase/database.types";
-import type { ActionResult } from "./characters";
+import {
+  mapDatabaseError,
+  requireAuthenticatedClient,
+  type ActionResult,
+} from "@/lib/supabase/action-helpers";
 
 export interface FamilyFormInput {
   name: string;
@@ -64,15 +67,11 @@ export async function createFamilyAction(
   input: FamilyFormInput
 ): Promise<ActionResult<{ family: FamilyRow }>> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase, user } = auth;
 
     const normalized = validateFamilyInput(input);
 
@@ -90,15 +89,16 @@ export async function createFamilyAction(
       .single();
 
     if (error) {
-      if (error.code === "23505") {
-        return {
-          ok: false,
-          error: `家系「${normalized.name}」はすでに登録されています。`,
-        };
-      }
       return {
         ok: false,
-        error: `家系の登録に失敗しました: ${error.message}`,
+        error: mapDatabaseError(
+          "createFamilyAction",
+          error,
+          "家系の登録に失敗しました。",
+          {
+            duplicateMessage: `家系「${normalized.name}」はすでに登録されています。`,
+          }
+        ),
       };
     }
 
@@ -118,15 +118,11 @@ export async function updateFamilyAction(
   input: FamilyFormInput
 ): Promise<ActionResult<{ family: FamilyRow }>> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase } = auth;
 
     const normalized = validateFamilyInput(input);
 
@@ -144,15 +140,16 @@ export async function updateFamilyAction(
       .maybeSingle();
 
     if (error) {
-      if (error.code === "23505") {
-        return {
-          ok: false,
-          error: `家系「${normalized.name}」はすでに登録されています。`,
-        };
-      }
       return {
         ok: false,
-        error: `家系の更新に失敗しました: ${error.message}`,
+        error: mapDatabaseError(
+          "updateFamilyAction",
+          error,
+          "家系の更新に失敗しました。",
+          {
+            duplicateMessage: `家系「${normalized.name}」はすでに登録されています。`,
+          }
+        ),
       };
     }
 
@@ -178,15 +175,11 @@ export async function deleteFamilyAction(
   familyId: string
 ): Promise<ActionResult> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase } = auth;
 
     const { data: deleted, error } = await supabase
       .from("families")
@@ -198,7 +191,11 @@ export async function deleteFamilyAction(
     if (error) {
       return {
         ok: false,
-        error: `家系の削除に失敗しました: ${error.message}`,
+        error: mapDatabaseError(
+          "deleteFamilyAction",
+          error,
+          "家系の削除に失敗しました。"
+        ),
       };
     }
 

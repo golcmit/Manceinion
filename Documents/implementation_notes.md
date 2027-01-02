@@ -24,10 +24,12 @@
 | `supabase/migrations/0003_add_pending_role_enum.sql` | `user_role` ENUM への `'Pending'` 追加 |
 | `supabase/migrations/0004_pending_rls_and_profile_init.sql` | 新規ユーザー初期ロールの `Pending` 化、`is_profile_initialized` 追加、RLS 引き締め |
 | `supabase/migrations/0005_families_master.sql` | 家系マスタ `families` テーブル新設、`characters.family_id` 紐付け＆既存データ移行 |
+| `supabase/migrations/0006_security_hardening.sql` | `anon`/`PUBLIC` 権限剥奪、`Pending` 秘匿、杖の1対1所有整合性＆自動掃除トリガー、DB文字数制約 |
 | `src/lib/domain/school-year.ts` | 英国学年度計算・世代双方向算出・在籍状況・同時期在籍・血統正規化（純粋関数） |
 | `src/lib/domain/school-year.test.ts` | Vitest ユニットテスト（12ケース） |
 | `src/lib/supabase/database.types.ts` | PostgreSQL スキーマと対応する TypeScript 型定義 |
 | `src/lib/supabase/client.ts` / `server.ts` | ブラウザ用・サーバー用 Supabase SSR クライアント |
+| `src/lib/supabase/action-helpers.ts` | Server Action 共通の認証チェック・安全な DB エラー変換ヘルパー |
 | `src/proxy.ts` | Next.js 16 Proxy による Supabase セッション Cookie の自動リフレッシュ |
 | `src/app/login/page.tsx` | ログイン画面（Google OAuth / Discord OAuth） |
 | `src/app/pending/page.tsx` | 仮登録完了（承認待ち）画面（UUID 表示・コピー・状態再確認） |

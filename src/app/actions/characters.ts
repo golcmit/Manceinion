@@ -1,12 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
 import type { HouseType, PedigreeType } from "@/lib/supabase/database.types";
+import {
+  mapDatabaseError,
+  requireAuthenticatedClient,
+  type ActionResult,
+} from "@/lib/supabase/action-helpers";
 import {
   calculateEnrolmentYear,
   normalizeCharacterDomainAttributes,
 } from "@/lib/domain/school-year";
+
+export type { ActionResult };
 
 export interface WandInput {
   wood: string;
@@ -34,10 +40,6 @@ export interface CharacterFormInput {
   notes?: string | null;
   wand?: WandInput | null;
 }
-
-export type ActionResult<T = undefined> =
-  | { ok: true; data?: T }
-  | { ok: false; error: string };
 
 const VALID_PEDIGREES = new Set<PedigreeType>([
   "Pure-blood",
@@ -124,14 +126,16 @@ function validateAndNormalizeInput(input: CharacterFormInput): {
     const core = input.wand.core.trim();
     if (wood || core) {
       if (!wood || !core) {
-        throw new Error("杖を登録する場合は「木材」と「芯」の両方を入力してください。");
+        throw new Error(
+          "杖を登録する場合は「木材」と「芯」の両方を入力してください。"
+        );
       }
       const parsedLength =
         input.wand.length != null && !Number.isNaN(Number(input.wand.length))
           ? Number(input.wand.length)
           : null;
-      if (parsedLength !== null && parsedLength <= 0) {
-        throw new Error("杖の長さは正の数値で入力してください。");
+      if (parsedLength !== null && (parsedLength <= 0 || parsedLength > 1000)) {
+        throw new Error("杖の長さは 0 より大きく 1000 以下の数値で入力してください。");
       }
       normalizedWand = {
         wood,
@@ -173,19 +177,15 @@ export async function createCharacterAction(
   input: CharacterFormInput
 ): Promise<ActionResult<{ characterId: string }>> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase, user } = auth;
 
     const normalized = validateAndNormalizeInput(input);
     let wandId: string | null = null;
-    let syncedHouseOfOrigin = normalized.house_of_origin;
+    let syncedHouseOfOrigin: string | null = null;
 
     if (normalized.family_id) {
       const { data: fam } = await supabase
@@ -194,8 +194,6 @@ export async function createCharacterAction(
         .eq("family_id", normalized.family_id)
         .maybeSingle();
       syncedHouseOfOrigin = fam?.name ?? null;
-    } else {
-      syncedHouseOfOrigin = null;
     }
 
     if (normalized.wand) {
@@ -213,7 +211,14 @@ export async function createCharacterAction(
         .single();
 
       if (wandError) {
-        return { ok: false, error: `杖の登録に失敗しました: ${wandError.message}` };
+        return {
+          ok: false,
+          error: mapDatabaseError(
+            "createCharacterAction:wand",
+            wandError,
+            "杖の登録に失敗しました。"
+          ),
+        };
       }
       wandId = createdWand.wand_id;
     }
@@ -243,9 +248,17 @@ export async function createCharacterAction(
       .single();
 
     if (charError) {
+      // Roll back the wand we just created so it does not become orphaned
+      if (wandId) {
+        await supabase.from("wands").delete().eq("wand_id", wandId);
+      }
       return {
         ok: false,
-        error: `キャラクター登録に失敗しました: ${charError.message}`,
+        error: mapDatabaseError(
+          "createCharacterAction:character",
+          charError,
+          "キャラクターの登録に失敗しました。"
+        ),
       };
     }
 
@@ -254,7 +267,8 @@ export async function createCharacterAction(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "予期しないエラーが発生しました。",
+      error:
+        err instanceof Error ? err.message : "予期しないエラーが発生しました。",
     };
   }
 }
@@ -264,21 +278,17 @@ export async function updateCharacterAction(
   input: CharacterFormInput
 ): Promise<ActionResult> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase } = auth;
 
     const { data: existing, error: fetchError } = await supabase
       .from("characters")
       .select("character_id, author_id, wand_id")
       .eq("character_id", characterId)
-      .single();
+      .maybeSingle();
 
     if (fetchError || !existing) {
       return { ok: false, error: "対象のキャラクターが見つかりません。" };
@@ -286,7 +296,8 @@ export async function updateCharacterAction(
 
     const normalized = validateAndNormalizeInput(input);
     let nextWandId: string | null = existing.wand_id;
-    let syncedHouseOfOrigin = normalized.house_of_origin;
+    let createdNewWandId: string | null = null;
+    let syncedHouseOfOrigin: string | null = null;
 
     if (normalized.family_id) {
       const { data: fam } = await supabase
@@ -295,13 +306,11 @@ export async function updateCharacterAction(
         .eq("family_id", normalized.family_id)
         .maybeSingle();
       syncedHouseOfOrigin = fam?.name ?? null;
-    } else {
-      syncedHouseOfOrigin = null;
     }
 
     if (normalized.wand) {
       if (existing.wand_id) {
-        const { error: wandUpdateError } = await supabase
+        const { data: updatedWand, error: wandUpdateError } = await supabase
           .from("wands")
           .update({
             wood: normalized.wand.wood,
@@ -310,12 +319,24 @@ export async function updateCharacterAction(
             flexibility: normalized.wand.flexibility ?? null,
             description: normalized.wand.description ?? null,
           })
-          .eq("wand_id", existing.wand_id);
+          .eq("wand_id", existing.wand_id)
+          .select("wand_id")
+          .maybeSingle();
 
         if (wandUpdateError) {
           return {
             ok: false,
-            error: `杖の更新に失敗しました: ${wandUpdateError.message}`,
+            error: mapDatabaseError(
+              "updateCharacterAction:wandUpdate",
+              wandUpdateError,
+              "杖の更新に失敗しました。"
+            ),
+          };
+        }
+        if (!updatedWand) {
+          return {
+            ok: false,
+            error: "このキャラクターの杖を更新する権限がありません。",
           };
         }
       } else {
@@ -335,16 +356,21 @@ export async function updateCharacterAction(
         if (wandInsertError) {
           return {
             ok: false,
-            error: `杖の登録に失敗しました: ${wandInsertError.message}`,
+            error: mapDatabaseError(
+              "updateCharacterAction:wandInsert",
+              wandInsertError,
+              "杖の登録に失敗しました。"
+            ),
           };
         }
         nextWandId = newWand.wand_id;
+        createdNewWandId = newWand.wand_id;
       }
     } else {
       nextWandId = null;
     }
 
-    const { error: updateError } = await supabase
+    const { data: updatedChar, error: updateError } = await supabase
       .from("characters")
       .update({
         full_name: normalized.full_name,
@@ -364,25 +390,42 @@ export async function updateCharacterAction(
         worst_sub: normalized.worst_sub,
         notes: normalized.notes,
       })
-      .eq("character_id", characterId);
+      .eq("character_id", characterId)
+      .select("character_id")
+      .maybeSingle();
 
     if (updateError) {
+      if (createdNewWandId) {
+        await supabase.from("wands").delete().eq("wand_id", createdNewWandId);
+      }
       return {
         ok: false,
-        error: `キャラクターの更新に失敗しました（権限を確認してください）: ${updateError.message}`,
+        error: mapDatabaseError(
+          "updateCharacterAction:character",
+          updateError,
+          "キャラクターの更新に失敗しました。"
+        ),
       };
     }
 
-    if (!normalized.wand && existing.wand_id) {
-      await supabase.from("wands").delete().eq("wand_id", existing.wand_id);
+    if (!updatedChar) {
+      if (createdNewWandId) {
+        await supabase.from("wands").delete().eq("wand_id", createdNewWandId);
+      }
+      return {
+        ok: false,
+        error: "このキャラクターを更新する権限がないか、対象が見つかりません。",
+      };
     }
 
+    // Note: Orphaned wand cleanup when nextWandId is set to null is handled by DB trigger
     revalidatePath("/");
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "予期しないエラーが発生しました。",
+      error:
+        err instanceof Error ? err.message : "予期しないエラーが発生しました。",
     };
   }
 }
@@ -391,44 +434,45 @@ export async function deleteCharacterAction(
   characterId: string
 ): Promise<ActionResult> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase } = auth;
 
-    const { data: existing } = await supabase
-      .from("characters")
-      .select("wand_id")
-      .eq("character_id", characterId)
-      .single();
-
-    const { error: deleteError } = await supabase
+    const { data: deleted, error: deleteError } = await supabase
       .from("characters")
       .delete()
-      .eq("character_id", characterId);
+      .eq("character_id", characterId)
+      .select("character_id")
+      .maybeSingle();
 
     if (deleteError) {
       return {
         ok: false,
-        error: `キャラクターの削除に失敗しました（権限を確認してください）: ${deleteError.message}`,
+        error: mapDatabaseError(
+          "deleteCharacterAction",
+          deleteError,
+          "キャラクターの削除に失敗しました。"
+        ),
       };
     }
 
-    if (existing?.wand_id) {
-      await supabase.from("wands").delete().eq("wand_id", existing.wand_id);
+    if (!deleted) {
+      return {
+        ok: false,
+        error: "このキャラクターを削除する権限がないか、対象が見つかりません。",
+      };
     }
 
+    // Note: Associated wand cleanup is handled automatically by DB trigger
     revalidatePath("/");
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "予期しないエラーが発生しました。",
+      error:
+        err instanceof Error ? err.message : "予期しないエラーが発生しました。",
     };
   }
 }
@@ -448,15 +492,11 @@ export async function updateProfileNameAction(
       };
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const auth = await requireAuthenticatedClient();
+    if (!auth) {
       return { ok: false, error: "ログインが必要です。" };
     }
+    const { supabase, user } = auth;
 
     const { data: updated, error } = await supabase
       .from("users")
@@ -469,7 +509,14 @@ export async function updateProfileNameAction(
       .maybeSingle();
 
     if (error) {
-      return { ok: false, error: `表示名の更新に失敗しました: ${error.message}` };
+      return {
+        ok: false,
+        error: mapDatabaseError(
+          "updateProfileNameAction",
+          error,
+          "表示名の更新に失敗しました。"
+        ),
+      };
     }
     if (!updated) {
       return {
@@ -483,7 +530,8 @@ export async function updateProfileNameAction(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "予期しないエラーが発生しました。",
+      error:
+        err instanceof Error ? err.message : "予期しないエラーが発生しました。",
     };
   }
 }

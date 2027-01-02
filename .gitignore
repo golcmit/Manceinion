@@ -22,5 +22,8 @@ result-*
 .DS_Store
 *.log
 
+# Supabase CLI temp
+supabase/.temp/
+
 #AIとの連絡メモ
 .memo.txt
