@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, LogOut } from "lucide-react";
+import { Plus, LogOut, MoreVertical } from "lucide-react";
 import type {
   CharacterWithRelations,
   FamilyRow,
@@ -130,6 +130,38 @@ export function CharacterExplorer({
   const [showFamilyModal, setShowFamilyModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [showDetailMenu, setShowDetailMenu] = useState(false);
+  const detailMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setShowDetailMenu(false);
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!showDetailMenu) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        detailMenuRef.current &&
+        !detailMenuRef.current.contains(event.target as Node)
+      ) {
+        setShowDetailMenu(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setShowDetailMenu(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showDetailMenu]);
 
   const memberCountByFamilyId = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -740,22 +772,50 @@ export function CharacterExplorer({
                     </div>
 
                     {canModifySelected && (
-                      <div className="flex items-center gap-2">
+                      <div ref={detailMenuRef} className="relative">
                         <button
                           type="button"
-                          onClick={() => setModalMode("edit")}
-                          className="inline-flex items-center rounded-[2px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
+                          onClick={() => setShowDetailMenu((v) => !v)}
+                          aria-label="操作メニュー"
+                          aria-haspopup="menu"
+                          aria-expanded={showDetailMenu}
+                          className="inline-flex cursor-pointer items-center justify-center rounded-[2px] border border-border bg-background p-1.5 text-muted transition hover:border-border-strong hover:bg-surface-elevated hover:text-foreground"
                         >
-                          <span>編集</span>
+                          <MoreVertical className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          disabled={deleting}
-                          onClick={handleDelete}
-                          className="inline-flex items-center rounded-[2px] border border-red-500/30 bg-background px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
-                        >
-                          <span>{deleting ? "削除中..." : "削除"}</span>
-                        </button>
+
+                        {showDetailMenu && (
+                          <div
+                            role="menu"
+                            aria-label="キャラクター操作"
+                            className="absolute top-full right-0 z-20 mt-1.5 w-32 rounded-[2px] border border-border bg-surface py-1 shadow-xl shadow-black/50"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setShowDetailMenu(false);
+                                setModalMode("edit");
+                              }}
+                              className="flex w-full cursor-pointer items-center px-3 py-1.5 text-left text-xs text-foreground transition hover:bg-surface-elevated"
+                            >
+                              編集
+                            </button>
+                            <div className="my-1 border-t border-border/80" />
+                            <button
+                              type="button"
+                              role="menuitem"
+                              disabled={deleting}
+                              onClick={() => {
+                                setShowDetailMenu(false);
+                                handleDelete();
+                              }}
+                              className="flex w-full cursor-pointer items-center px-3 py-1.5 text-left text-xs text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
+                            >
+                              {deleting ? "削除中..." : "削除"}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
