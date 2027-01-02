@@ -2,15 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  BookOpen,
-  Edit3,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import type {
   FamilyRow,
   PedigreeType,
@@ -32,7 +24,7 @@ const PEDIGREE_OPTIONS: { value: PedigreeType; label: string }[] = [
 ];
 
 const INPUT_CLASS =
-  "mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none";
+  "mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-2 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface";
 
 interface FamilyMasterModalProps {
   currentUser: UserRow;
@@ -179,41 +171,35 @@ export function FamilyMasterModal({
       aria-modal="true"
       aria-labelledby="family-master-modal-title"
     >
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl shadow-black/60">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2px] border border-border bg-surface shadow-2xl shadow-black/60">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background">
-              <BookOpen className="h-4 w-4 text-foreground" />
-            </div>
-            <div>
-              <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-subtle">
-                Family Master
-              </p>
-              <h2
-                id="family-master-modal-title"
-                className="text-base font-semibold text-foreground"
-              >
-                家系マスタ（{families.length}件）
-              </h2>
-            </div>
+          <div>
+            <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-subtle">
+              Family Master
+            </p>
+            <h2
+              id="family-master-modal-title"
+              className="mt-0.5 text-base font-semibold text-foreground"
+            >
+              家系マスタ（{families.length}件）
+            </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="rounded-lg p-1.5 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
+            className="rounded-[2px] p-1.5 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
           {errorMessage && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <div className="rounded-[2px] border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
               <span>{errorMessage}</span>
             </div>
           )}
@@ -222,7 +208,7 @@ export function FamilyMasterModal({
           {formMode && (
             <form
               onSubmit={handleSubmit}
-              className="space-y-3.5 rounded-xl border border-border-strong bg-background/80 p-4"
+              className="space-y-3.5 rounded-[2px] border border-border-strong bg-background/80 p-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-foreground">
@@ -316,14 +302,14 @@ export function FamilyMasterModal({
                   type="button"
                   onClick={closeForm}
                   disabled={submitting}
-                  className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground disabled:opacity-50"
+                  className="rounded-[2px] border border-border bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground disabled:opacity-50"
                 >
                   キャンセル
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || name.trim().length === 0}
-                  className="rounded-lg bg-foreground px-4 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
+                  className="rounded-[2px] bg-foreground px-4 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
                 >
                   {submitting
                     ? "保存中..."
@@ -336,15 +322,14 @@ export function FamilyMasterModal({
           )}
 
           {/* Toolbar */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
               <input
                 type="search"
                 placeholder="家系名・読み・家訓で検索..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background py-1.5 pr-3 pl-8 text-xs text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                className="w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
               />
             </div>
 
@@ -352,30 +337,29 @@ export function FamilyMasterModal({
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[2px] bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span>家系を追加</span>
+                <span>+ 家系を追加</span>
               </button>
             )}
           </div>
 
           {/* Family List */}
           {filteredFamilies.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border bg-background/40 p-8 text-center text-xs text-muted">
+            <div className="rounded-[2px] border border-dashed border-border bg-background/40 p-8 text-center text-xs text-muted">
               {families.length === 0
                 ? "まだ家系が登録されていません。"
                 : "条件に一致する家系が見つかりませんでした。"}
             </div>
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="divide-y divide-border/80 border-y border-border">
               {filteredFamilies.map((f) => {
                 const count = memberCountByFamilyId[f.family_id] ?? 0;
                 const modifiable = canModify(f);
                 return (
                   <li
                     key={f.family_id}
-                    className="rounded-xl border border-border/80 bg-background/60 p-3.5"
+                    className="py-3.5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -389,11 +373,11 @@ export function FamilyMasterModal({
                             </span>
                           )}
                           {f.pedigree && (
-                            <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] text-muted">
+                            <span className="rounded-[2px] border border-border bg-surface px-2 py-0.5 text-[10px] text-muted">
                               {f.pedigree}
                             </span>
                           )}
-                          <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] text-subtle tabular-nums">
+                          <span className="rounded-[2px] bg-surface-elevated px-2 py-0.5 font-mono text-[10px] text-subtle tabular-nums">
                             {count}名
                           </span>
                         </div>
@@ -417,7 +401,7 @@ export function FamilyMasterModal({
                               onSelectFilterFamily(f.family_id);
                               onClose();
                             }}
-                            className="cursor-pointer rounded-md border border-border bg-surface px-2 py-1 text-[11px] text-muted transition hover:border-border-strong hover:text-foreground"
+                            className="cursor-pointer rounded-[2px] border border-border bg-surface px-2 py-1 text-[11px] text-muted transition hover:border-border-strong hover:text-foreground"
                           >
                             一覧で表示
                           </button>
@@ -428,18 +412,18 @@ export function FamilyMasterModal({
                               type="button"
                               onClick={() => openEditForm(f)}
                               title="編集"
-                              className="cursor-pointer rounded-md border border-border bg-surface p-1.5 text-muted transition hover:border-border-strong hover:text-foreground"
+                              className="cursor-pointer rounded-[2px] border border-border bg-surface px-2 py-1 text-[11px] text-muted transition hover:border-border-strong hover:text-foreground"
                             >
-                              <Edit3 className="h-3.5 w-3.5" />
+                              編集
                             </button>
                             <button
                               type="button"
                               disabled={deletingId === f.family_id}
                               onClick={() => handleDelete(f)}
                               title="削除"
-                              className="cursor-pointer rounded-md border border-red-500/30 bg-surface p-1.5 text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
+                              className="cursor-pointer rounded-[2px] border border-red-500/30 bg-surface px-2 py-1 text-[11px] text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              削除
                             </button>
                           </>
                         )}

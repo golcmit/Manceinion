@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { UserRoundPen, X } from "lucide-react";
+import { X } from "lucide-react";
 import { updateProfileNameAction } from "@/app/actions/characters";
 
 interface DisplayNameModalProps {
@@ -56,25 +56,20 @@ export function DisplayNameModal({
       aria-modal="true"
       aria-labelledby="display-name-modal-title"
     >
-      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-2xl shadow-black/60">
+      <div className="w-full max-w-md rounded-[2px] border border-border bg-surface p-6 shadow-2xl shadow-black/60">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background">
-              <UserRoundPen className="h-4 w-4 text-foreground" />
-            </div>
-            <div>
-              <h2
-                id="display-name-modal-title"
-                className="text-sm font-semibold text-foreground"
-              >
-                {isInitial
-                  ? "表示名（作者名）を設定してください"
-                  : "表示名（作者名）の変更"}
-              </h2>
-              <p className="text-[11px] text-subtle">
-                {isInitial ? "初回ログイン設定" : "プロフィール設定"}
-              </p>
-            </div>
+          <div>
+            <h2
+              id="display-name-modal-title"
+              className="text-sm font-semibold text-foreground"
+            >
+              {isInitial
+                ? "表示名（作者名）を設定してください"
+                : "表示名（作者名）の変更"}
+            </h2>
+            <p className="mt-0.5 text-[11px] text-subtle">
+              {isInitial ? "初回ログイン設定" : "プロフィール設定"}
+            </p>
           </div>
 
           {!isInitial && onClose && (
@@ -82,7 +77,7 @@ export function DisplayNameModal({
               type="button"
               onClick={onClose}
               aria-label="閉じる"
-              className="rounded-lg p-1 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
+              className="rounded-[2px] p-1 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -111,15 +106,15 @@ export function DisplayNameModal({
               maxLength={40}
               autoFocus
               placeholder="例: 創作ネーム"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+              className="mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-2 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
             />
-            <p className="mt-1 text-right text-[11px] text-subtle">
+            <p className="mt-1 text-right font-mono text-[11px] text-subtle">
               {name.trim().length} / 40
             </p>
           </div>
 
           {error && (
-            <p className="rounded-lg border border-red-500/30 bg-red-950/30 px-3 py-2 text-xs text-red-200">
+            <p className="rounded-[2px] border border-red-500/30 bg-red-950/30 px-3 py-2 text-xs text-red-200">
               {error}
             </p>
           )}
@@ -130,7 +125,7 @@ export function DisplayNameModal({
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-muted transition hover:border-border-strong hover:text-foreground disabled:opacity-50"
+                className="rounded-[2px] border border-border bg-surface px-3.5 py-2 text-xs text-muted transition hover:border-border-strong hover:text-foreground disabled:opacity-50"
               >
                 キャンセル
               </button>
@@ -138,7 +133,7 @@ export function DisplayNameModal({
             <button
               type="submit"
               disabled={submitting || name.trim().length === 0}
-              className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-[2px] bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
                 ? "保存中..."

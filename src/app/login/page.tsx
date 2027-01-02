@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { AlertCircle } from "lucide-react";
 
 type OAuthProvider = "google" | "discord";
 
@@ -115,7 +114,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-16">
-      <div className="rounded-xl border border-border bg-surface/90 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
+      <div className="rounded-[2px] border border-border bg-surface/90 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
         <div className="text-center">
           {/* Subtle 4-house emblem dots */}
           <div
@@ -131,7 +130,7 @@ export default function LoginPage() {
           <p className="mt-5 text-[11px] font-medium tracking-[0.32em] uppercase text-subtle">
             Hogwarts Archives
           </p>
-          <h1 className="mt-1.5 font-serif text-4xl font-medium tracking-[0.06em] text-foreground">
+          <h1 className="mt-1.5 font-display text-4xl font-normal tracking-[0.04em] text-foreground">
             Manceinion
           </h1>
           <p className="mt-3 text-xs leading-relaxed text-muted">
@@ -140,8 +139,7 @@ export default function LoginPage() {
         </div>
 
         {errorMessage && (
-          <div className="mt-6 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+          <div className="mt-6 rounded-[2px] border border-red-500/30 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200">
             <span>{errorMessage}</span>
           </div>
         )}
@@ -151,7 +149,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => handleOAuthLogin("google")}
             disabled={loadingProvider !== null}
-            className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-foreground px-4 py-2.5 text-sm font-medium text-background transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <GoogleIcon />
             <span>
@@ -165,7 +163,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => handleOAuthLogin("discord")}
             disabled={loadingProvider !== null}
-            className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#5865F2]/50 bg-[#5865F2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#4752C4] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2.5 rounded-[2px] border border-[#5865F2]/50 bg-[#5865F2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#4752C4] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <DiscordIcon />
             <span>

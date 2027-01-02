@@ -1,26 +1,38 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Noto_Sans_JP } from "next/font/google";
+import {
+  Courier_Prime,
+  Libre_Baskerville,
+  Shippori_Mincho,
+  UnifrakturMaguntia,
+} from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const libreBaskerville = Libre_Baskerville({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "700"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-libre-baskerville",
   display: "swap",
 });
 
-const inter = Inter({
+const shipporiMincho = Shippori_Mincho({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-shippori-mincho",
   display: "swap",
 });
 
-const notoSansJP = Noto_Sans_JP({
+const unifrakturMaguntia = UnifrakturMaguntia({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-sans-jp",
+  weight: ["400"],
+  variable: "--font-blackletter",
+  display: "swap",
+});
+
+const courierPrime = Courier_Prime({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-courier-prime",
   display: "swap",
 });
 
@@ -38,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="ja"
-      className={`${cormorant.variable} ${inter.variable} ${notoSansJP.variable}`}
+      className={`${libreBaskerville.variable} ${shipporiMincho.variable} ${unifrakturMaguntia.variable} ${courierPrime.variable}`}
     >
       <body className="font-sans antialiased selection:bg-foreground/20 selection:text-foreground">
         {children}

@@ -2,20 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Search,
-  Plus,
-  Edit3,
-  Trash2,
-  Wand2,
-  Calendar,
-  Users,
-  LogOut,
-  Shield,
-  SlidersHorizontal,
-  X,
-  BookOpen,
-} from "lucide-react";
+import { Plus, LogOut } from "lucide-react";
 import type {
   CharacterWithRelations,
   FamilyRow,
@@ -344,7 +331,7 @@ export function CharacterExplorer({
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-medium tracking-[0.04em] text-foreground sm:text-[26px]">
+            <h1 className="font-display text-3xl font-normal tracking-[0.03em] text-foreground sm:text-[32px]">
               Manceinion
             </h1>
             <span className="hidden h-4 w-px bg-border sm:inline-block" />
@@ -358,14 +345,12 @@ export function CharacterExplorer({
               type="button"
               onClick={() => setShowNameModal(true)}
               title="表示名（作者名）を変更"
-              className="group flex cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs transition hover:border-border-strong hover:bg-surface-elevated"
+              className="group flex cursor-pointer items-center gap-2 rounded-[2px] border border-border bg-surface px-3 py-1.5 text-xs transition hover:border-border-strong hover:bg-surface-elevated"
             >
-              <Shield className="h-3.5 w-3.5 text-subtle" />
               <span className="font-medium text-foreground">
                 {currentUser.display_name}
               </span>
-              <Edit3 className="h-3 w-3 text-subtle transition group-hover:text-foreground" />
-              <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-muted">
+              <span className="rounded-[2px] bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-muted">
                 {currentUser.role}
               </span>
             </button>
@@ -373,20 +358,19 @@ export function CharacterExplorer({
             <button
               type="button"
               onClick={() => setShowFamilyModal(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
+              className="inline-flex cursor-pointer items-center rounded-[2px] border border-border bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">家系マスタ</span>
+              <span>家系マスタ</span>
             </button>
 
             {canCreate && (
               <button
                 type="button"
                 onClick={() => setModalMode("create")}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>新規登録</span>
+                <span>キャラ追加</span>
               </button>
             )}
 
@@ -394,7 +378,7 @@ export function CharacterExplorer({
               <button
                 type="submit"
                 title="ログアウト"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-surface px-2.5 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">ログアウト</span>
@@ -407,25 +391,24 @@ export function CharacterExplorer({
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {/* Search & Filter Bar */}
-        <section className="rounded-xl border border-border bg-surface/80 p-3.5">
-          <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-subtle" />
+        <section className="rounded-[2px] border border-border/80 bg-surface/60 px-4 py-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end">
+            <div className="flex-1">
               <input
                 type="search"
                 placeholder="名前・英名・愛称・家系で検索（部分一致）..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                className="w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-2 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
                 aria-label="並び替え"
-                className="rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-border-strong focus:outline-none"
+                className="rounded-none border-0 border-b border-border bg-transparent px-1.5 py-2 text-xs text-foreground transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface"
               >
                 <option value="enrolment_asc">入学年度 昇順</option>
                 <option value="enrolment_desc">入学年度 降順</option>
@@ -437,16 +420,15 @@ export function CharacterExplorer({
                 type="button"
                 onClick={() => setShowFilters((v) => !v)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition",
+                  "inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-xs font-medium transition",
                   showFilters || activeFilterCount > 0
                     ? "border-foreground/40 bg-surface-elevated text-foreground"
                     : "border-border bg-background text-muted hover:border-border-strong hover:text-foreground"
                 )}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>絞り込み</span>
                 {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-foreground px-1.5 text-[10px] font-semibold text-background tabular-nums">
+                  <span className="rounded-[2px] bg-foreground px-1.5 font-mono text-[10px] font-semibold text-background tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
@@ -456,9 +438,8 @@ export function CharacterExplorer({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs text-subtle transition hover:text-foreground"
+                  className="inline-flex items-center rounded-[2px] px-2 py-1.5 text-xs text-subtle transition hover:text-foreground"
                 >
-                  <X className="h-3.5 w-3.5" />
                   <span>リセット</span>
                 </button>
               )}
@@ -466,7 +447,7 @@ export function CharacterExplorer({
           </div>
 
           {showFilters && (
-            <div className="mt-4 grid gap-4 border-t border-border/80 pt-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid gap-5 border-t border-border/80 pt-4 md:grid-cols-2 lg:grid-cols-4">
               {/* 所属寮 (OR) */}
               <div className="lg:col-span-2">
                 <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-subtle">
@@ -481,15 +462,12 @@ export function CharacterExplorer({
                         type="button"
                         onClick={() => toggleHouse(h.value)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
+                          "inline-flex items-center rounded-[2px] border px-3 py-1 text-xs font-medium transition",
                           active
                             ? h.badgeClass
                             : "border-border bg-background text-muted hover:border-border-strong hover:text-foreground"
                         )}
                       >
-                        <span
-                          className={cn("h-1.5 w-1.5 rounded-full", h.dotClass)}
-                        />
                         <span>{h.label}</span>
                       </button>
                     );
@@ -498,7 +476,7 @@ export function CharacterExplorer({
               </div>
 
               {/* 血統 & 作者 */}
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-subtle">
                     血統
@@ -508,7 +486,7 @@ export function CharacterExplorer({
                     onChange={(e) =>
                       setSelectedPedigree(e.target.value as PedigreeType | "ALL")
                     }
-                    className="mt-1.5 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-border-strong focus:outline-none"
+                    className="mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface"
                   >
                     <option value="ALL">すべて</option>
                     {PEDIGREES.map((p) => (
@@ -526,7 +504,7 @@ export function CharacterExplorer({
                   <select
                     value={selectedAuthorId}
                     onChange={(e) => setSelectedAuthorId(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-border-strong focus:outline-none"
+                    className="mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface"
                   >
                     <option value="ALL">すべての作者</option>
                     {authors.map((a) => (
@@ -544,7 +522,7 @@ export function CharacterExplorer({
                   <select
                     value={selectedFamilyId}
                     onChange={(e) => setSelectedFamilyId(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-border-strong focus:outline-none"
+                    className="mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface"
                   >
                     <option value="ALL">すべての家系</option>
                     {families.map((f) => (
@@ -568,9 +546,9 @@ export function CharacterExplorer({
                   placeholder="例: 1993"
                   value={timelineYearInput}
                   onChange={(e) => setTimelineYearInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground tabular-nums placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                  className="mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 font-mono text-xs text-foreground tabular-nums placeholder:font-sans placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
                 />
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {[
                     { year: 1971, label: "1971 (親1年)" },
                     { year: 1991, label: "1991 (ハリー1年)" },
@@ -581,7 +559,7 @@ export function CharacterExplorer({
                       key={preset.year}
                       type="button"
                       onClick={() => setTimelineYearInput(String(preset.year))}
-                      className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] text-muted tabular-nums transition hover:border-border-strong hover:text-foreground"
+                      className="rounded-[2px] border border-border bg-background px-2 py-0.5 text-[11px] text-muted tabular-nums transition hover:border-border-strong hover:text-foreground"
                     >
                       {preset.label}
                     </button>
@@ -593,7 +571,7 @@ export function CharacterExplorer({
         </section>
 
         {/* Master-Detail Split View */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
           {/* Left: Character List */}
           <section className="lg:col-span-5">
             <div className="mb-2.5 flex items-center justify-between px-0.5 text-xs text-subtle">
@@ -605,14 +583,14 @@ export function CharacterExplorer({
                 / {initialCharacters.length} 名
               </span>
               {parsedTimelineYear !== null && (
-                <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-foreground tabular-nums">
+                <span className="rounded-[2px] border border-border bg-surface px-2 py-0.5 text-[11px] text-foreground tabular-nums">
                   {parsedTimelineYear}年度 在籍者のみ
                 </span>
               )}
             </div>
 
             {filteredCharacters.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border bg-surface/40 p-10 text-center">
+              <div className="rounded-[2px] border border-dashed border-border bg-surface/40 p-10 text-center">
                 <p className="text-sm text-muted">
                   条件に一致するキャラクターが見つかりませんでした。
                 </p>
@@ -620,7 +598,7 @@ export function CharacterExplorer({
                   <button
                     type="button"
                     onClick={() => setModalMode("create")}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-[2px] bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200"
                   >
                     <Plus className="h-4 w-4" />
                     最初のキャラクターを登録する
@@ -628,7 +606,7 @@ export function CharacterExplorer({
                 )}
               </div>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-border/80 border-y border-border">
                 {filteredCharacters.map((c) => {
                   const isSelected =
                     selectedCharacter?.character_id === c.character_id;
@@ -639,10 +617,10 @@ export function CharacterExplorer({
                         type="button"
                         onClick={() => setSelectedId(c.character_id)}
                         className={cn(
-                          "group relative w-full overflow-hidden rounded-xl border p-3.5 pl-4 text-left transition",
+                          "group relative w-full py-3.5 pr-3 pl-4 text-left transition",
                           isSelected
-                            ? "border-foreground/35 bg-surface-elevated"
-                            : "border-border/80 bg-surface/70 hover:border-border-strong hover:bg-surface-elevated/60"
+                            ? "bg-surface-elevated/85"
+                            : "bg-transparent hover:bg-surface/65"
                         )}
                       >
                         {/* Subtle left house indicator bar */}
@@ -668,22 +646,16 @@ export function CharacterExplorer({
                           </div>
                           <span
                             className={cn(
-                              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                              "inline-flex shrink-0 items-center rounded-[2px] border px-2 py-0.5 text-[11px] font-medium",
                               houseStyle.badgeClass
                             )}
                           >
-                            <span
-                              className={cn(
-                                "h-1.5 w-1.5 rounded-full",
-                                houseStyle.dotClass
-                              )}
-                            />
                             {c.house}
                           </span>
                         </div>
 
-                        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-subtle">
-                          <span className="font-medium text-muted tabular-nums">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-subtle">
+                          <span className="font-mono font-medium text-muted tabular-nums">
                             {c.year_of_enrolment}年入学
                           </span>
                           <span>
@@ -693,7 +665,7 @@ export function CharacterExplorer({
                             )}
                           </span>
                           {parsedTimelineYear !== null && (
-                            <span className="rounded bg-surface-elevated px-1.5 py-0.5 text-foreground tabular-nums">
+                            <span className="rounded-[2px] bg-surface-elevated px-1.5 py-0.5 text-foreground tabular-nums">
                               {parsedTimelineYear}年:{" "}
                               {formatHogwartsStatus(
                                 c.year_of_enrolment,
@@ -716,7 +688,7 @@ export function CharacterExplorer({
           {/* Right: Character Detail */}
           <section className="lg:col-span-7">
             {selectedCharacter && selectedHouseStyle ? (
-              <article className="relative overflow-hidden rounded-xl border border-border bg-surface/90 shadow-xl shadow-black/30">
+              <article className="relative overflow-hidden rounded-[2px] border border-border bg-surface/90 shadow-xl shadow-black/30">
                 {/* Top house accent hairline */}
                 <div
                   aria-hidden="true"
@@ -725,7 +697,7 @@ export function CharacterExplorer({
 
                 <div className="p-6">
                   {actionError && (
-                    <div className="mb-4 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
+                    <div className="mb-4 rounded-[2px] border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
                       {actionError}
                     </div>
                   )}
@@ -735,23 +707,17 @@ export function CharacterExplorer({
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                            "inline-flex items-center rounded-[2px] border px-2.5 py-0.5 text-xs font-medium",
                             selectedHouseStyle.badgeClass
                           )}
                         >
-                          <span
-                            className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              selectedHouseStyle.dotClass
-                            )}
-                          />
                           {selectedCharacter.house}
                         </span>
-                        <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted">
+                        <span className="rounded-[2px] border border-border bg-background px-2.5 py-0.5 text-xs text-muted">
                           {selectedCharacter.pedigree}
                         </span>
                         {selectedCharacter.gender && (
-                          <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted">
+                          <span className="rounded-[2px] border border-border bg-background px-2.5 py-0.5 text-xs text-muted">
                             {selectedCharacter.gender}
                           </span>
                         )}
@@ -778,18 +744,16 @@ export function CharacterExplorer({
                         <button
                           type="button"
                           onClick={() => setModalMode("edit")}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
+                          className="inline-flex items-center rounded-[2px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
                         >
-                          <Edit3 className="h-3.5 w-3.5 text-muted" />
                           <span>編集</span>
                         </button>
                         <button
                           type="button"
                           disabled={deleting}
                           onClick={handleDelete}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-background px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
+                          className="inline-flex items-center rounded-[2px] border border-red-500/30 bg-background px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
                           <span>{deleting ? "削除中..." : "削除"}</span>
                         </button>
                       </div>
@@ -797,23 +761,22 @@ export function CharacterExplorer({
                   </div>
 
                   {/* 学年度・タイムライン情報 */}
-                  <div className="mt-5 rounded-lg border border-border/80 bg-background/60 p-4">
-                    <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>英国学年度・世代情報</span>
+                  <div className="mt-5 rounded-[2px] border border-border/80 bg-background/60 p-4">
+                    <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
+                      <span>イギリス式学年度・世代情報</span>
                     </div>
                     <dl className="mt-3.5 grid gap-3.5 text-sm sm:grid-cols-2">
                       <div>
                         <dt className="text-[11px] text-subtle">
                           入学年度（秋）
                         </dt>
-                        <dd className="mt-0.5 font-medium text-foreground tabular-nums">
+                        <dd className="mt-0.5 font-mono font-medium text-foreground tabular-nums">
                           {selectedCharacter.year_of_enrolment}年9月入学
                         </dd>
                       </div>
                       <div>
                         <dt className="text-[11px] text-subtle">生年月日</dt>
-                        <dd className="mt-0.5 text-foreground tabular-nums">
+                        <dd className="mt-0.5 font-mono text-foreground tabular-nums">
                           {selectedCharacter.date_of_birth ?? "未設定"}
                         </dd>
                       </div>
@@ -920,9 +883,8 @@ export function CharacterExplorer({
                   </dl>
 
                   {/* 杖 */}
-                  <div className="mt-5 rounded-lg border border-border/80 bg-background/60 p-4">
-                    <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
-                      <Wand2 className="h-3.5 w-3.5" />
+                  <div className="mt-5 rounded-[2px] border border-border/80 bg-background/60 p-4">
+                    <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
                       <span>所持する杖</span>
                     </div>
                     {selectedCharacter.wand ? (
@@ -954,7 +916,7 @@ export function CharacterExplorer({
                       <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
                         設定詳細・メモ
                       </h3>
-                      <p className="mt-2 whitespace-pre-wrap rounded-lg border border-border/70 bg-background/50 p-4 text-sm leading-relaxed text-foreground/90">
+                      <p className="mt-2 whitespace-pre-wrap rounded-[2px] border border-border/70 bg-background/50 p-4 text-sm leading-relaxed text-foreground/90">
                         {selectedCharacter.notes}
                       </p>
                     </div>
@@ -962,8 +924,7 @@ export function CharacterExplorer({
 
                   {/* 同時期在学者 */}
                   <div className="mt-6 border-t border-border/80 pt-5">
-                    <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
-                      <Users className="h-3.5 w-3.5" />
+                    <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
                       <span>同時期在学者（{contemporaries.length}名）</span>
                     </div>
                     {contemporaries.length === 0 ? (
@@ -988,11 +949,11 @@ export function CharacterExplorer({
                               key={peer.character_id}
                               type="button"
                               onClick={() => setSelectedId(peer.character_id)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-1 text-xs text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
+                              className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-background/80 px-3 py-1 text-xs text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
                             >
                               <span
                                 className={cn(
-                                  "h-1.5 w-1.5 rounded-full",
+                                  "h-1.5 w-1.5 rounded-[2px]",
                                   peerHouse.dotClass
                                 )}
                               />
@@ -1009,7 +970,7 @@ export function CharacterExplorer({
                 </div>
               </article>
             ) : (
-              <div className="rounded-xl border border-dashed border-border bg-surface/40 p-12 text-center text-sm text-muted">
+              <div className="rounded-[2px] border border-dashed border-border bg-surface/40 p-12 text-center text-sm text-muted">
                 左の一覧からキャラクターを選択すると詳細が表示されます。
               </div>
             )}

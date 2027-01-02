@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { X, Wand2, Calculator, AlertCircle, Plus } from "lucide-react";
+import { X } from "lucide-react";
 import type {
   CharacterWithRelations,
   FamilyRow,
@@ -39,7 +39,7 @@ const HOUSE_OPTIONS: { value: HouseType; label: string }[] = [
 ];
 
 const INPUT_CLASS =
-  "mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none";
+  "mt-1 w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-2 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface";
 
 interface CharacterFormModalProps {
   mode: "create" | "edit";
@@ -228,7 +228,7 @@ export function CharacterFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl shadow-black/60">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2px] border border-border bg-surface shadow-2xl shadow-black/60">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4">
           <div>
@@ -243,7 +243,7 @@ export function CharacterFormModal({
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="rounded-lg p-1.5 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
+            className="rounded-[2px] p-1.5 text-subtle transition hover:bg-surface-elevated hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -255,8 +255,7 @@ export function CharacterFormModal({
           className="space-y-6 overflow-y-auto px-6 py-5"
         >
           {errorMessage && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <div className="rounded-[2px] border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
               <span>{errorMessage}</span>
             </div>
           )}
@@ -340,10 +339,9 @@ export function CharacterFormModal({
                       setShowQuickAddFamily((v) => !v);
                       setQuickFamilyError(null);
                     }}
-                    className="inline-flex cursor-pointer items-center gap-0.5 text-[11px] text-subtle transition hover:text-foreground"
+                    className="cursor-pointer text-[11px] text-subtle transition hover:text-foreground"
                   >
-                    <Plus className="h-3 w-3" />
-                    <span>{showQuickAddFamily ? "閉じる" : "新規家系を追加"}</span>
+                    <span>{showQuickAddFamily ? "閉じる" : "+ 新規家系を追加"}</span>
                   </button>
                 </div>
                 <select
@@ -359,21 +357,21 @@ export function CharacterFormModal({
                   ))}
                 </select>
                 {showQuickAddFamily && (
-                  <div className="mt-2 space-y-2 rounded-lg border border-border bg-background/80 p-2.5">
+                  <div className="mt-2 space-y-2 rounded-[2px] border border-border bg-background/80 p-2.5">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         type="text"
                         placeholder="家系名 (例: Black)"
                         value={newFamilyName}
                         onChange={(e) => setNewFamilyName(e.target.value)}
-                        className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                        className="w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
                       />
                       <input
                         type="text"
                         placeholder="読み・表記 (任意)"
                         value={newFamilyReading}
                         onChange={(e) => setNewFamilyReading(e.target.value)}
-                        className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                        className="w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-1.5 text-xs text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
                       />
                     </div>
                     {quickFamilyError && (
@@ -386,7 +384,7 @@ export function CharacterFormModal({
                         type="button"
                         disabled={addingFamily || !newFamilyName.trim()}
                         onClick={handleQuickAddFamily}
-                        className="cursor-pointer rounded-md bg-foreground px-2.5 py-1 text-[11px] font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
+                        className="cursor-pointer rounded-[2px] bg-foreground px-2.5 py-1 text-[11px] font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
                       >
                         {addingFamily ? "追加中..." : "追加して選択"}
                       </button>
@@ -410,10 +408,9 @@ export function CharacterFormModal({
           </section>
 
           {/* 英国学年度・生年月日 */}
-          <section className="space-y-3.5 rounded-lg border border-border/80 bg-background/60 p-4">
-            <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
-              <Calculator className="h-3.5 w-3.5" />
-              <h3>英国学年度（9月1日境界自動算出）</h3>
+          <section className="space-y-3.5 rounded-[2px] border border-border/80 bg-background/60 p-4">
+            <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
+              <h3>イギリス式学年度（9月1日境界自動算出）</h3>
             </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <div>
@@ -424,7 +421,7 @@ export function CharacterFormModal({
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className={`${INPUT_CLASS} tabular-nums`}
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
                 {dobError && (
                   <p className="mt-1 text-xs text-red-400">{dobError}</p>
@@ -442,7 +439,7 @@ export function CharacterFormModal({
                   disabled={dobDerivedYear !== null}
                   value={effectiveEnrolmentYear}
                   onChange={(e) => setYearOfEnrolment(Number(e.target.value))}
-                  className={`${INPUT_CLASS} tabular-nums disabled:opacity-50`}
+                  className={`${INPUT_CLASS} font-mono tabular-nums disabled:opacity-50`}
                 />
                 {dobDerivedYear !== null && (
                   <p className="mt-1.5 text-[11px] text-muted tabular-nums">
@@ -460,7 +457,7 @@ export function CharacterFormModal({
                 onChange={(e) =>
                   setGenBase(e.target.value as "harry" | "marauders")
                 }
-                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-foreground focus:border-border-strong focus:outline-none"
+                className="rounded-none border-0 border-b border-border bg-transparent px-1.5 py-1 text-foreground transition-colors focus:border-foreground focus:outline-none [&>option]:bg-surface"
               >
                 <option value="harry">ハリー世代 (1991)</option>
                 <option value="marauders">親世代 (1971)</option>
@@ -469,13 +466,13 @@ export function CharacterFormModal({
                 type="number"
                 value={genOffset}
                 onChange={(e) => setGenOffset(Number(e.target.value))}
-                className="w-20 rounded-lg border border-border bg-surface px-2.5 py-1 text-foreground tabular-nums focus:border-border-strong focus:outline-none"
+                className="w-20 rounded-none border-0 border-b border-border bg-transparent px-1.5 py-1 font-mono text-foreground tabular-nums transition-colors focus:border-foreground focus:outline-none"
                 aria-label="学年差（+で先輩、-で後輩）"
               />
               <button
                 type="button"
                 onClick={applyRelativeGeneration}
-                className="rounded-lg border border-border bg-surface-elevated px-2.5 py-1 font-medium text-foreground transition hover:border-border-strong hover:bg-zinc-800"
+                className="rounded-[2px] border border-border bg-surface-elevated px-2.5 py-1 font-medium text-foreground transition hover:border-border-strong hover:bg-zinc-800"
               >
                 入学年に反映
               </button>
@@ -483,13 +480,13 @@ export function CharacterFormModal({
 
             {Number.isInteger(effectiveEnrolmentYear) && (
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-foreground">
+                <span className="rounded-[2px] border border-border bg-surface px-2.5 py-0.5 text-foreground">
                   {formatRelativeGenerationLabel(
                     effectiveEnrolmentYear,
                     "harry"
                   )}
                 </span>
-                <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-muted">
+                <span className="rounded-[2px] border border-border bg-surface px-2.5 py-0.5 text-muted">
                   {formatRelativeGenerationLabel(
                     effectiveEnrolmentYear,
                     "marauders"
@@ -569,9 +566,8 @@ export function CharacterFormModal({
           </section>
 
           {/* 杖 (Wand) */}
-          <section className="space-y-3.5 rounded-lg border border-border/80 bg-background/60 p-4">
-            <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
-              <Wand2 className="h-3.5 w-3.5" />
+          <section className="space-y-3.5 rounded-[2px] border border-border/80 bg-background/60 p-4">
+            <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-subtle">
               <h3>杖 (Wand・任意)</h3>
             </div>
             {isNonMagical ? (
@@ -652,7 +648,7 @@ export function CharacterFormModal({
               placeholder="キャラクターの経歴、性格、特記事項など..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+              className="w-full rounded-none border-0 border-b border-border bg-transparent px-1 py-2 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-foreground focus:outline-none"
             />
           </section>
 
@@ -661,14 +657,14 @@ export function CharacterFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-border bg-background px-4 py-2 text-xs font-medium text-muted transition hover:border-border-strong hover:text-foreground"
+              className="rounded-[2px] border border-border bg-background px-4 py-2 text-xs font-medium text-muted transition hover:border-border-strong hover:text-foreground"
             >
               キャンセル
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-foreground px-5 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
+              className="rounded-[2px] bg-foreground px-5 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
             >
               {submitting
                 ? "保存中..."

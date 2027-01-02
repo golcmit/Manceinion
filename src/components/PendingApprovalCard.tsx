@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, LogOut, RefreshCw } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 interface PendingApprovalCardProps {
   userId: string;
@@ -33,7 +33,7 @@ export function PendingApprovalCard({ userId }: PendingApprovalCardProps) {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <div className="rounded-xl border border-border bg-surface/90 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
+      <div className="rounded-[2px] border border-border bg-surface/90 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
         <div className="text-center">
           {/* Subtle 4-house emblem dots */}
           <div
@@ -49,12 +49,11 @@ export function PendingApprovalCard({ userId }: PendingApprovalCardProps) {
           <p className="mt-5 text-[11px] font-medium tracking-[0.32em] uppercase text-subtle">
             Hogwarts Archives
           </p>
-          <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-[0.04em] text-foreground">
+          <h1 className="mt-1.5 font-display text-4xl font-normal tracking-[0.03em] text-foreground">
             Manceinion
           </h1>
 
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-950/30 px-3 py-1 text-[11px] font-medium text-amber-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <div className="mt-5 inline-flex items-center rounded-[2px] border border-amber-400/30 bg-amber-950/30 px-3 py-1 text-[11px] font-medium text-amber-200">
             <span>承認待ち（仮登録）</span>
           </div>
         </div>
@@ -68,7 +67,7 @@ export function PendingApprovalCard({ userId }: PendingApprovalCardProps) {
           </p>
         </div>
 
-        <div className="mt-5 rounded-lg border border-border bg-background/90 p-3">
+        <div className="mt-5 rounded-[2px] border border-border bg-background/90 p-3">
           <p className="text-[10px] font-medium tracking-[0.18em] uppercase text-subtle">
             User ID (UUID)
           </p>
@@ -79,18 +78,12 @@ export function PendingApprovalCard({ userId }: PendingApprovalCardProps) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
+              className="inline-flex shrink-0 items-center rounded-[2px] border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:border-border-strong hover:bg-surface-elevated"
             >
               {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">コピー済み</span>
-                </>
+                <span className="text-emerald-300">コピー済み</span>
               ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-muted" />
-                  <span>コピー</span>
-                </>
+                <span>コピー</span>
               )}
             </button>
           </div>
@@ -110,18 +103,15 @@ export function PendingApprovalCard({ userId }: PendingApprovalCardProps) {
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center rounded-[2px] bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
           >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-            />
-            <span>承認状態を再確認</span>
+            <span>{refreshing ? "再確認中..." : "承認状態を再確認"}</span>
           </button>
 
           <form action="/auth/signout" method="post" className="sm:w-auto">
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] border border-border bg-surface px-4 py-2 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>ログアウト</span>
