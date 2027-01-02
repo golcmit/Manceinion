@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { X, Wand2, Calculator, AlertCircle } from "lucide-react";
+import { X, Wand2, Calculator, AlertCircle, Plus } from "lucide-react";
 import type {
   CharacterWithRelations,
+  FamilyRow,
   HouseType,
   PedigreeType,
 } from "@/lib/supabase/database.types";
@@ -18,6 +19,7 @@ import {
   updateCharacterAction,
   type CharacterFormInput,
 } from "@/app/actions/characters";
+import { createFamilyAction } from "@/app/actions/families";
 
 const PEDIGREE_OPTIONS: { value: PedigreeType; label: string }[] = [
   { value: "Pure-blood", label: "純血 (Pure-blood)" },
@@ -42,6 +44,7 @@ const INPUT_CLASS =
 interface CharacterFormModalProps {
   mode: "create" | "edit";
   initialCharacter?: CharacterWithRelations | null;
+  families: FamilyRow[];
   onClose: () => void;
   onSaved: (characterId?: string) => void;
 }
@@ -49,6 +52,7 @@ interface CharacterFormModalProps {
 export function CharacterFormModal({
   mode,
   initialCharacter,
+  families,
   onClose,
   onSaved,
 }: CharacterFormModalProps) {
@@ -58,9 +62,15 @@ export function CharacterFormModal({
   const [displayName, setDisplayName] = useState(
     initialCharacter?.display_name ?? ""
   );
-  const [houseOfOrigin, setHouseOfOrigin] = useState(
-    initialCharacter?.house_of_origin ?? ""
+  const [localFamilies, setLocalFamilies] = useState<FamilyRow[]>(families);
+  const [familyId, setFamilyId] = useState<string>(
+    initialCharacter?.family_id ?? ""
   );
+  const [showQuickAddFamily, setShowQuickAddFamily] = useState(false);
+  const [newFamilyName, setNewFamilyName] = useState("");
+  const [newFamilyReading, setNewFamilyReading] = useState("");
+  const [addingFamily, setAddingFamily] = useState(false);
+  const [quickFamilyError, setQuickFamilyError] = useState<string | null>(null);
   const [alias, setAlias] = useState(initialCharacter?.alias ?? "");
   const [dateOfBirth, setDateOfBirth] = useState(
     initialCharacter?.date_of_birth ?? ""
@@ -129,6 +139,39 @@ export function CharacterFormModal({
     setYearOfEnrolment(calculated);
   }
 
+  async function handleQuickAddFamily() {
+    setQuickFamilyError(null);
+    const trimmed = newFamilyName.trim();
+    if (!trimmed) {
+      setQuickFamilyError("家系名を入力してください。");
+      return;
+    }
+
+    setAddingFamily(true);
+    try {
+      const result = await createFamilyAction({
+        name: trimmed,
+        reading: newFamilyReading.trim() || null,
+      });
+      if (!result.ok || !result.data) {
+        setQuickFamilyError(
+          result.ok ? "家系の追加に失敗しました。" : result.error
+        );
+        return;
+      }
+      const created = result.data.family;
+      setLocalFamilies((prev) =>
+        [...prev, created].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      setFamilyId(created.family_id);
+      setNewFamilyName("");
+      setNewFamilyReading("");
+      setShowQuickAddFamily(false);
+    } finally {
+      setAddingFamily(false);
+    }
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
@@ -143,7 +186,7 @@ export function CharacterFormModal({
       first_name: firstName,
       last_name: lastName,
       display_name: displayName,
-      house_of_origin: houseOfOrigin,
+      family_id: familyId || null,
       alias,
       year_of_enrolment: effectiveEnrolmentYear,
       date_of_birth: dateOfBirth || null,
@@ -287,16 +330,69 @@ export function CharacterFormModal({
                 />
               </div>
               <div>
-                <label className="block text-xs text-muted">
-                  所属家系・ルーツ (House of Origin)
-                </label>
-                <input
-                  type="text"
-                  placeholder="例: Potter, Black"
-                  value={houseOfOrigin}
-                  onChange={(e) => setHouseOfOrigin(e.target.value)}
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs text-muted">
+                    所属家系・ルーツ (Family)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowQuickAddFamily((v) => !v);
+                      setQuickFamilyError(null);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-0.5 text-[11px] text-subtle transition hover:text-foreground"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>{showQuickAddFamily ? "閉じる" : "新規家系を追加"}</span>
+                  </button>
+                </div>
+                <select
+                  value={familyId}
+                  onChange={(e) => setFamilyId(e.target.value)}
                   className={INPUT_CLASS}
-                />
+                >
+                  <option value="">未選択</option>
+                  {localFamilies.map((f) => (
+                    <option key={f.family_id} value={f.family_id}>
+                      {f.reading ? `${f.name} (${f.reading})` : f.name}
+                    </option>
+                  ))}
+                </select>
+                {showQuickAddFamily && (
+                  <div className="mt-2 space-y-2 rounded-lg border border-border bg-background/80 p-2.5">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        placeholder="家系名 (例: Black)"
+                        value={newFamilyName}
+                        onChange={(e) => setNewFamilyName(e.target.value)}
+                        className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="読み・表記 (任意)"
+                        value={newFamilyReading}
+                        onChange={(e) => setNewFamilyReading(e.target.value)}
+                        className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-subtle focus:border-border-strong focus:outline-none"
+                      />
+                    </div>
+                    {quickFamilyError && (
+                      <p className="text-[11px] text-red-300">
+                        {quickFamilyError}
+                      </p>
+                    )}
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={addingFamily || !newFamilyName.trim()}
+                        onClick={handleQuickAddFamily}
+                        className="cursor-pointer rounded-md bg-foreground px-2.5 py-1 text-[11px] font-medium text-background transition hover:bg-zinc-200 disabled:opacity-50"
+                      >
+                        {addingFamily ? "追加中..." : "追加して選択"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-xs text-muted">

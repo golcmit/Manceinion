@@ -21,6 +21,7 @@ export interface CharacterFormInput {
   first_name?: string | null;
   last_name?: string | null;
   display_name?: string | null;
+  family_id?: string | null;
   house_of_origin?: string | null;
   alias?: string | null;
   year_of_enrolment: number;
@@ -66,6 +67,7 @@ function validateAndNormalizeInput(input: CharacterFormInput): {
   first_name: string | null;
   last_name: string | null;
   display_name: string;
+  family_id: string | null;
   house_of_origin: string | null;
   alias: string | null;
   year_of_enrolment: number;
@@ -152,6 +154,7 @@ function validateAndNormalizeInput(input: CharacterFormInput): {
     first_name: firstName,
     last_name: lastName,
     display_name: derivedDisplayName,
+    family_id: cleanOptionalText(input.family_id),
     house_of_origin: cleanOptionalText(input.house_of_origin),
     alias: cleanOptionalText(input.alias),
     year_of_enrolment: yearOfEnrolment,
@@ -182,6 +185,18 @@ export async function createCharacterAction(
 
     const normalized = validateAndNormalizeInput(input);
     let wandId: string | null = null;
+    let syncedHouseOfOrigin = normalized.house_of_origin;
+
+    if (normalized.family_id) {
+      const { data: fam } = await supabase
+        .from("families")
+        .select("name")
+        .eq("family_id", normalized.family_id)
+        .maybeSingle();
+      syncedHouseOfOrigin = fam?.name ?? null;
+    } else {
+      syncedHouseOfOrigin = null;
+    }
 
     if (normalized.wand) {
       const { data: createdWand, error: wandError } = await supabase
@@ -211,7 +226,8 @@ export async function createCharacterAction(
         first_name: normalized.first_name,
         last_name: normalized.last_name,
         display_name: normalized.display_name,
-        house_of_origin: normalized.house_of_origin,
+        family_id: normalized.family_id,
+        house_of_origin: syncedHouseOfOrigin,
         alias: normalized.alias,
         year_of_enrolment: normalized.year_of_enrolment,
         date_of_birth: normalized.date_of_birth,
@@ -270,6 +286,18 @@ export async function updateCharacterAction(
 
     const normalized = validateAndNormalizeInput(input);
     let nextWandId: string | null = existing.wand_id;
+    let syncedHouseOfOrigin = normalized.house_of_origin;
+
+    if (normalized.family_id) {
+      const { data: fam } = await supabase
+        .from("families")
+        .select("name")
+        .eq("family_id", normalized.family_id)
+        .maybeSingle();
+      syncedHouseOfOrigin = fam?.name ?? null;
+    } else {
+      syncedHouseOfOrigin = null;
+    }
 
     if (normalized.wand) {
       if (existing.wand_id) {
@@ -323,7 +351,8 @@ export async function updateCharacterAction(
         first_name: normalized.first_name,
         last_name: normalized.last_name,
         display_name: normalized.display_name,
-        house_of_origin: normalized.house_of_origin,
+        family_id: normalized.family_id,
+        house_of_origin: syncedHouseOfOrigin,
         alias: normalized.alias,
         year_of_enrolment: normalized.year_of_enrolment,
         date_of_birth: normalized.date_of_birth,

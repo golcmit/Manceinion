@@ -14,9 +14,11 @@ import {
   Shield,
   SlidersHorizontal,
   X,
+  BookOpen,
 } from "lucide-react";
 import type {
   CharacterWithRelations,
+  FamilyRow,
   HouseType,
   PedigreeType,
   UserRow,
@@ -30,6 +32,7 @@ import {
 import { deleteCharacterAction } from "@/app/actions/characters";
 import { CharacterFormModal } from "./CharacterFormModal";
 import { DisplayNameModal } from "./DisplayNameModal";
+import { FamilyMasterModal } from "./FamilyMasterModal";
 import { cn } from "@/lib/utils";
 
 const HOUSES: {
@@ -91,6 +94,7 @@ interface CharacterExplorerProps {
   currentUser: UserRow;
   initialCharacters: CharacterWithRelations[];
   authors: Pick<UserRow, "user_id" | "display_name" | "role">[];
+  families: FamilyRow[];
 }
 
 function getHouseStyle(house: HouseType) {
@@ -114,6 +118,7 @@ export function CharacterExplorer({
   currentUser,
   initialCharacters,
   authors,
+  families,
 }: CharacterExplorerProps) {
   const router = useRouter();
 
@@ -124,6 +129,7 @@ export function CharacterExplorer({
     "ALL"
   );
   const [selectedAuthorId, setSelectedAuthorId] = useState<string>("ALL");
+  const [selectedFamilyId, setSelectedFamilyId] = useState<string>("ALL");
   const [timelineYearInput, setTimelineYearInput] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortKey>("enrolment_asc");
   const [showFilters, setShowFilters] = useState(false);
@@ -134,8 +140,19 @@ export function CharacterExplorer({
   );
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [showNameModal, setShowNameModal] = useState(false);
+  const [showFamilyModal, setShowFamilyModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const memberCountByFamilyId = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const c of initialCharacters) {
+      if (c.family_id) {
+        counts[c.family_id] = (counts[c.family_id] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [initialCharacters]);
 
   const canCreate =
     currentUser.role === "Admin" || currentUser.role === "Creator";
@@ -159,6 +176,8 @@ export function CharacterExplorer({
           c.last_name ?? "",
           c.display_name,
           c.alias ?? "",
+          c.family?.name ?? "",
+          c.family?.reading ?? "",
           c.house_of_origin ?? "",
           c.gender ?? "",
         ]
@@ -181,6 +200,11 @@ export function CharacterExplorer({
 
       // 作者フィルタ
       if (selectedAuthorId !== "ALL" && c.author_id !== selectedAuthorId) {
+        return false;
+      }
+
+      // 家系フィルタ
+      if (selectedFamilyId !== "ALL" && c.family_id !== selectedFamilyId) {
         return false;
       }
 
@@ -225,6 +249,7 @@ export function CharacterExplorer({
     selectedHouses,
     selectedPedigree,
     selectedAuthorId,
+    selectedFamilyId,
     parsedTimelineYear,
     sortBy,
   ]);
@@ -276,6 +301,7 @@ export function CharacterExplorer({
     setSelectedHouses([]);
     setSelectedPedigree("ALL");
     setSelectedAuthorId("ALL");
+    setSelectedFamilyId("ALL");
     setTimelineYearInput("");
   }
 
@@ -305,6 +331,7 @@ export function CharacterExplorer({
     selectedHouses.length +
     (selectedPedigree !== "ALL" ? 1 : 0) +
     (selectedAuthorId !== "ALL" ? 1 : 0) +
+    (selectedFamilyId !== "ALL" ? 1 : 0) +
     (parsedTimelineYear !== null ? 1 : 0);
 
   const selectedHouseStyle = selectedCharacter
@@ -343,11 +370,20 @@ export function CharacterExplorer({
               </span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setShowFamilyModal(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-border-strong hover:text-foreground"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">家系マスタ</span>
+            </button>
+
             {canCreate && (
               <button
                 type="button"
                 onClick={() => setModalMode("create")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:bg-zinc-200"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>新規登録</span>
@@ -496,6 +532,24 @@ export function CharacterExplorer({
                     {authors.map((a) => (
                       <option key={a.user_id} value={a.user_id}>
                         {a.display_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-subtle">
+                    家系
+                  </label>
+                  <select
+                    value={selectedFamilyId}
+                    onChange={(e) => setSelectedFamilyId(e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-border-strong focus:outline-none"
+                  >
+                    <option value="ALL">すべての家系</option>
+                    {families.map((f) => (
+                      <option key={f.family_id} value={f.family_id}>
+                        {f.reading ? `${f.name} (${f.reading})` : f.name}
                       </option>
                     ))}
                   </select>
@@ -805,7 +859,42 @@ export function CharacterExplorer({
                         所属家系・ルーツ
                       </dt>
                       <dd className="mt-0.5 text-foreground">
-                        {selectedCharacter.house_of_origin ?? "—"}
+                        {selectedCharacter.family ? (
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedFamilyId(
+                                    selectedCharacter.family!.family_id
+                                  );
+                                  setShowFilters(true);
+                                }}
+                                title="この家系で絞り込む"
+                                className="cursor-pointer font-medium text-foreground underline decoration-border-strong underline-offset-4 transition hover:decoration-foreground"
+                              >
+                                {selectedCharacter.family.name}
+                              </button>
+                              {selectedCharacter.family.reading && (
+                                <span className="text-xs text-muted">
+                                  ({selectedCharacter.family.reading})
+                                </span>
+                              )}
+                            </div>
+                            {selectedCharacter.family.motto && (
+                              <p className="font-serif text-xs italic text-muted">
+                                “{selectedCharacter.family.motto}”
+                              </p>
+                            )}
+                            {selectedCharacter.family.description && (
+                              <p className="text-xs leading-relaxed text-subtle">
+                                {selectedCharacter.family.description}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          selectedCharacter.house_of_origin ?? "—"
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -933,12 +1022,27 @@ export function CharacterExplorer({
         <CharacterFormModal
           mode={modalMode}
           initialCharacter={modalMode === "edit" ? selectedCharacter : null}
+          families={families}
           onClose={() => setModalMode(null)}
           onSaved={(savedId) => {
             setModalMode(null);
             if (savedId) setSelectedId(savedId);
             router.refresh();
           }}
+        />
+      )}
+
+      {/* Family Master Modal */}
+      {showFamilyModal && (
+        <FamilyMasterModal
+          currentUser={currentUser}
+          families={families}
+          memberCountByFamilyId={memberCountByFamilyId}
+          onSelectFilterFamily={(familyId) => {
+            setSelectedFamilyId(familyId);
+            setShowFilters(true);
+          }}
+          onClose={() => setShowFamilyModal(false)}
         />
       )}
 

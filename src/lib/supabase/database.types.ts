@@ -53,6 +53,50 @@ export interface Database {
         };
         Relationships: [];
       };
+      families: {
+        Row: {
+          family_id: string;
+          name: string;
+          reading: string | null;
+          pedigree: PedigreeType | null;
+          motto: string | null;
+          description: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          family_id?: string;
+          name: string;
+          reading?: string | null;
+          pedigree?: PedigreeType | null;
+          motto?: string | null;
+          description?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          family_id?: string;
+          name?: string;
+          reading?: string | null;
+          pedigree?: PedigreeType | null;
+          motto?: string | null;
+          description?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "families_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
       wands: {
         Row: {
           wand_id: string;
@@ -105,6 +149,7 @@ export interface Database {
           first_name: string | null;
           last_name: string | null;
           display_name: string;
+          family_id: string | null;
           house_of_origin: string | null;
           alias: string | null;
           year_of_enrolment: number;
@@ -126,6 +171,7 @@ export interface Database {
           first_name?: string | null;
           last_name?: string | null;
           display_name: string;
+          family_id?: string | null;
           house_of_origin?: string | null;
           alias?: string | null;
           year_of_enrolment: number;
@@ -147,6 +193,7 @@ export interface Database {
           first_name?: string | null;
           last_name?: string | null;
           display_name?: string;
+          family_id?: string | null;
           house_of_origin?: string | null;
           alias?: string | null;
           year_of_enrolment?: number;
@@ -175,6 +222,13 @@ export interface Database {
             isOneToOne: false;
             referencedRelation: "wands";
             referencedColumns: ["wand_id"];
+          },
+          {
+            foreignKeyName: "characters_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["family_id"];
           },
         ];
       };
@@ -208,10 +262,12 @@ export interface Database {
 }
 
 export type UserRow = Database["public"]["Tables"]["users"]["Row"];
+export type FamilyRow = Database["public"]["Tables"]["families"]["Row"];
 export type WandRow = Database["public"]["Tables"]["wands"]["Row"];
 export type CharacterRow = Database["public"]["Tables"]["characters"]["Row"];
 
 export interface CharacterWithRelations extends CharacterRow {
   author: Pick<UserRow, "user_id" | "display_name" | "role"> | null;
   wand: WandRow | null;
+  family: FamilyRow | null;
 }

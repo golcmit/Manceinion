@@ -21,18 +21,26 @@
 | `flake.nix` | Nix 開発シェル（`nodejs_22`, `pnpm`, `postgresql_16`, `supabase-cli`） |
 | `supabase/migrations/0001_initial_schema.sql` | 初期スキーマ（`pg_trgm`, ENUM, `users`/`wands`/`characters`, トリガー, RLS） |
 | `supabase/migrations/0002_grant_authenticated_privileges.sql` | `authenticated` ロールへのテーブル・関数 `GRANT` 権限付与と既存ユーザー補完 |
+| `supabase/migrations/0003_add_pending_role_enum.sql` | `user_role` ENUM への `'Pending'` 追加 |
+| `supabase/migrations/0004_pending_rls_and_profile_init.sql` | 新規ユーザー初期ロールの `Pending` 化、`is_profile_initialized` 追加、RLS 引き締め |
+| `supabase/migrations/0005_families_master.sql` | 家系マスタ `families` テーブル新設、`characters.family_id` 紐付け＆既存データ移行 |
 | `src/lib/domain/school-year.ts` | 英国学年度計算・世代双方向算出・在籍状況・同時期在籍・血統正規化（純粋関数） |
 | `src/lib/domain/school-year.test.ts` | Vitest ユニットテスト（12ケース） |
 | `src/lib/supabase/database.types.ts` | PostgreSQL スキーマと対応する TypeScript 型定義 |
 | `src/lib/supabase/client.ts` / `server.ts` | ブラウザ用・サーバー用 Supabase SSR クライアント |
 | `src/proxy.ts` | Next.js 16 Proxy による Supabase セッション Cookie の自動リフレッシュ |
 | `src/app/login/page.tsx` | ログイン画面（Google OAuth / Discord OAuth） |
+| `src/app/pending/page.tsx` | 仮登録完了（承認待ち）画面（UUID 表示・コピー・状態再確認） |
 | `src/app/auth/callback/route.ts` | OAuth (`code`) コールバック処理 |
 | `src/app/auth/signout/route.ts` | ログアウト処理 |
 | `src/app/actions/characters.ts` | キャラクター・杖の CRUD およびプロフィール更新用 Server Actions |
-| `src/app/page.tsx` | メイン画面（RSC による認証チェックと初期データ取得） |
+| `src/app/actions/families.ts` | 家系マスタの CRUD 用 Server Actions |
+| `src/app/page.tsx` | メイン画面（RSC による認証・承認ロールチェックと初期データ取得） |
 | `src/components/CharacterExplorer.tsx` | 検索・ファセット絞り込み・タイムライン検索・一覧＆詳細分割ビュー |
-| `src/components/CharacterFormModal.tsx` | 新規登録・編集モーダル（生年月日自動算出・世代逆算・血統ロック） |
+| `src/components/CharacterFormModal.tsx` | 新規登録・編集モーダル（生年月日自動算出・世代逆算・血統ロック・家系選択/簡易追加） |
+| `src/components/DisplayNameModal.tsx` | 承認後初回ログイン時の表示名設定＆ヘッダーからの表示名変更モーダル |
+| `src/components/FamilyMasterModal.tsx` | 家系マスタの一覧・検索・登録・編集・削除モーダル |
+| `src/components/PendingApprovalCard.tsx` | `/pending` ページの仮登録案内カード |
 | `src/app/globals.css` | モノトーン・ダーク基調＆各寮アクセントカラーのデザイントークン（`Cormorant Garamond` + `Inter` / `Noto Sans JP`） |
 
 ---
@@ -54,15 +62,17 @@
 2. **認証方式の方針（Google / Discord OAuth に統一）**
    - Supabase 標準 SMTP の送信制限（1時間あたり約2通）やカスタム SMTP 管理の手間を避けるため、メール/マジックリンク認証は廃止し **Google OAuth / Discord OAuth** のみに統一している。
    - Discord OAuth を使うには、Discord Developer Portal でアプリケーションを作成し、OAuth2 の Redirects に `https://<project-ref>.supabase.co/auth/v1/callback` を登録した上で、Supabase ダッシュボードの **Authentication → Providers → Discord** に Client ID / Client Secret を設定する。
-3. **管理者（`Admin`）ロールの付与**
-   - 新規サインアップユーザーはトリガー `handle_new_auth_user()` により自動で `public.users` に `role = 'Creator'` として作成される。
-   - 管理者にする場合は Supabase ダッシュボードの **Table Editor → `users`** で該当ユーザーの `role` を `Admin` に変更する。
+3. **新規ユーザー承認とロール付与（`Pending` → `Creator` / `Admin`）**
+   - 新規サインアップユーザーはトリガー `handle_new_auth_user()` により自動で `public.users` に `role = 'Pending'`, `display_name = '未設定'`, `is_profile_initialized = false` として作成され、`/pending` 以外のデータ閲覧・操作が遮断される。
+   - 本登録・管理者付与は Supabase ダッシュボードの **Table Editor → `users`** で該当ユーザーの `role` を `Creator` または `Admin` に変更する。承認後、初回アクセス時に表示名設定モーダルが表示される。
 4. **Supabase Auth の URL 設定**
    - `Authentication → URL Configuration` の **Site URL** に本番 URL、**Redirect URLs** に `https://<domain>/auth/callback` と `http://localhost:3000/auth/callback` を登録しておく。
+5. **Nix 開発シェルの起動（sha256 Git リポジトリ対応）**
+   - リポジトリが sha256 オブジェクト形式のため、`nix develop` の代わりに `nix develop path:.` を使用する（例: `nix develop path:. --command pnpm dev`）。
 
 ---
 
 ## 5. 今後の拡張候補
 
-- **Phase 1 磨き込み**: ヘッダーからのユーザー名変更 UI、原作主要事件年表の対照表示、家系マスタの分離
+- **Phase 1 磨き込み**: 原作主要事件年表の対照表示
 - **Phase 2**: 人物間の関係性（有向グラフ構造）と相関図機能
